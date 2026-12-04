@@ -58,28 +58,31 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Learning Path: learning-path.md
-  - Comparison Matrix: comparison-matrix.md
-  - Capstone Pipeline: capstone-pipeline.md
-  - Course Handbook:
-      - Reference Environment: reference-environment.md
-      - Pinned Assets & Lineage: assets-and-lineage.md
-      - Protocol Template: protocol-template.md
-  - Creation Protocols:
-      - "1. Supervised Training": protocols/creation/supervised-training/README.md
-      - "8. Knowledge Distillation": protocols/creation/knowledge-distillation/README.md
-      - "12. Causal LM Pretraining": protocols/creation/causal-lm-pretraining/README.md
-  - Modification Protocols:
-      - "2. LoRA Fine-Tuning": protocols/modification/lora-finetuning/README.md
-      - "3. Post-Training Quantization": protocols/modification/post-training-quantization/README.md
-      - "5. Full Fine-Tuning (SFT)": protocols/modification/full-finetuning/README.md
-      - "6. QLoRA Fine-Tuning": protocols/modification/qlora-finetuning/README.md
-      - "7. DPO Alignment": protocols/modification/dpo-alignment/README.md
-      - "9. Weight Pruning": protocols/modification/weight-pruning/README.md
-      - "10. Model Merging": protocols/modification/model-merging/README.md
-  - Supporting Protocols:
-      - "4. Evaluation Harness": protocols/supporting/evaluation-harness/README.md
-      - "11. Dataset Curation": protocols/supporting/dataset-curation/README.md
+  - Course Guide:
+      - Learning Path & Decision Guide: learning-path.md
+      - Cross-Protocol Comparison Matrix: comparison-matrix.md
+      - End-to-End Capstone Pipeline: capstone-pipeline.md
+      - Concepts, Lineage & Reading Guide: reading-guide.md
+      - Course Handbook:
+          - Reference Environment: reference-environment.md
+          - Pinned Assets & Lineage: assets-and-lineage.md
+          - Protocol Template: protocol-template.md
+  - Protocols:
+      - Creation:
+          - "1. Supervised Training": protocols/creation/supervised-training/README.md
+          - "8. Knowledge Distillation": protocols/creation/knowledge-distillation/README.md
+          - "12. Causal LM Pretraining": protocols/creation/causal-lm-pretraining/README.md
+      - Modification:
+          - "2. LoRA Fine-Tuning": protocols/modification/lora-finetuning/README.md
+          - "3. Post-Training Quantization": protocols/modification/post-training-quantization/README.md
+          - "5. Full Fine-Tuning (SFT)": protocols/modification/full-finetuning/README.md
+          - "6. QLoRA Fine-Tuning": protocols/modification/qlora-finetuning/README.md
+          - "7. DPO Alignment": protocols/modification/dpo-alignment/README.md
+          - "9. Weight Pruning": protocols/modification/weight-pruning/README.md
+          - "10. Model Merging": protocols/modification/model-merging/README.md
+      - Supporting:
+          - "4. Evaluation Harness": protocols/supporting/evaluation-harness/README.md
+          - "11. Dataset Curation": protocols/supporting/dataset-curation/README.md
   - Production Scaling:
       - "1. Supervised Training": protocols/creation/supervised-training/configs/production.md
       - "2. LoRA Fine-Tuning": protocols/modification/lora-finetuning/configs/production.md

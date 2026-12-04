@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -45,9 +46,29 @@ def check_hf_asset(repo_type: str, repo_id: str, revision: str, timeout: int = 1
         return json.loads(resp.read().decode("utf-8"))
 
 
+def check_reading_guide_links(repo_root: Path = REPO_ROOT, timeout: int = 15) -> list[str]:
+    """Verify external HTTPS links in docs/reading-guide.md return HTTP 2xx."""
+    guide = repo_root / "docs" / "reading-guide.md"
+    if not guide.is_file():
+        return []
+    urls = sorted(set(re.findall(r"https://[^\s)>\"]+", guide.read_text(encoding="utf-8"))))
+    errs: list[str] = []
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 model-protocols-audit/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if resp.status >= 400:
+                    errs.append(f"Broken reading-guide link ({resp.status}): {url}")
+        except urllib.error.URLError as exc:
+            errs.append(f"Unreachable reading-guide link: {url} ({exc})")
+    print(f"Checked {len(urls)} external links in docs/reading-guide.md ({len(errs)} error(s)).")
+    return errs
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Audit pinned HF assets and uv.lock files.")
     parser.add_argument("--offline", action="store_true", help="Skip live HF Hub API network checks.")
+    parser.add_argument("--check-links", action="store_true", help="Also verify external links in docs/reading-guide.md.")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -84,6 +105,9 @@ def main() -> None:
         lock = pp.parent / "uv.lock"
         if not lock.is_file():
             errors.append(f"Missing uv.lock alongside {pp.relative_to(REPO_ROOT)}")
+
+    if args.check_links and not args.offline:
+        errors.extend(check_reading_guide_links(REPO_ROOT))
 
     if errors:
         for err in errors:

@@ -92,6 +92,7 @@ python3 scripts/compare_results.py \
 - [Learning Path & Protocol Decision Guide](docs/learning-path.md) — 4-track study order and engineering protocol selector
 - [Cross-Protocol Comparison Matrix](docs/comparison-matrix.md) — Pareto charts & tables generated from verified 8GB GPU manifests in `docs/reference-manifests/`
 - [End-to-End Capstone Pipeline](docs/capstone-pipeline.md) — Composing curation, baseline eval, adaptation, and compression
+- [Concepts, Lineage & Reading Guide](docs/reading-guide.md) — Concise engineering genealogy and curated primary papers/docs per protocol
 - [Reference Environment](docs/reference-environment.md)
 - [Pinned Assets & Model Lineage](docs/assets-and-lineage.md)
 - [Standard Protocol README Template](docs/protocol-template.md)
