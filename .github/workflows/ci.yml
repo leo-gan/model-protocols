@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    name: guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Run static and policy guardrails
+        run: |
+          python - <<'EOF'
+          import py_compile
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+          import yaml
+
+          root = Path(".")
+          errors: list[str] = []
+
+          # 1. Tracked file policy: never commit docs/internal or binary weights/datasets
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden_exts = {".pt", ".pth", ".bin", ".safetensors", ".gguf", ".onnx", ".parquet", ".arrow"}
+          for rel in tracked:
+              if rel.startswith("docs/internal/"):
+                  errors.append(f"Forbidden internal doc tracked in git: {rel}")
+              if Path(rel).suffix.lower() in forbidden_exts:
+                  errors.append(f"Forbidden binary/data artifact tracked in git: {rel}")
+
+          # 2. Validate every protocol directory
+          allowed_licenses = {"Apache-2.0", "MIT", "BSD", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC-BY-3.0"}
+          required_files = [
+              "README.md",
+              "pyproject.toml",
+              "uv.lock",
+              "mechanism.py",
+              "prepare.py",
+              "run.py",
+              "evaluate.py",
+              "configs/smoke.yaml",
+              "configs/lab.yaml",
+              "configs/benchmark.yaml",
+              "configs/production.md",
+          ]
+          required_headings = [
+              "## 1. Motivation",
+              "## 2. Math & Algorithm",
+              "## 3. Workflow",
+              "## 4. Glass-Box Walkthrough",
+              "## 5. Running the Tiers",
+              "## 6. Expected Results",
+              "## 7. Failure Modes",
+              "## 8. Exercises",
+          ]
+          sha_re = re.compile(r"^[0-9a-f]{40}$")
+
+          proto_dirs = sorted(p.parent for p in root.glob("protocols/*/*/pyproject.toml"))
+          for proto in proto_dirs:
+              for req in required_files:
+                  if not (proto / req).is_file():
+                      errors.append(f"{proto}: missing required file {req}")
+
+              # Compile check all Python files
+              for py_file in sorted(proto.glob("*.py")):
+                  try:
+                      py_compile.compile(str(py_file), doraise=True)
+                  except py_compile.PyCompileError as exc:
+                      errors.append(f"Syntax error in {py_file}: {exc}")
+
+              # Validate README headings
+              readme_path = proto / "README.md"
+              if readme_path.is_file():
+                  text = readme_path.read_text()
+                  for heading in required_headings:
+                      if heading not in text:
+                          errors.append(f"{readme_path}: missing required section '{heading}'")
+
+              # Validate YAML configs (pinned SHAs + permissive licenses)
+              for cfg_path in sorted((proto / "configs").glob("*.yaml")):
+                  cfg = yaml.safe_load(cfg_path.read_text())
+                  for rev_key in ("model_revision", "dataset_revision"):
+                      if rev_key in cfg and not sha_re.match(str(cfg[rev_key])):
+                          errors.append(f"{cfg_path}: {rev_key} must be a pinned 40-char commit SHA")
+                  for lic_key in ("model_license", "dataset_license"):
+                      if lic_key in cfg and str(cfg[lic_key]) not in allowed_licenses:
+                          errors.append(f"{cfg_path}: {lic_key}={cfg[lic_key]} is not in allowed permissive licenses")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Guardrails PASSED across {len(proto_dirs)} protocols and {len(tracked)} tracked files.")
+          EOF
+
+  smoke-tests:
+    name: smoke-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MODEL_PROTOCOLS_HOME: ${{ runner.temp }}/model-protocols-data
+      UV_LINK_MODE: hardlink
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free runner disk space for PyTorch wheels
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h /
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "protocols/*/*/uv.lock"
+
+      - name: Cache external Hugging Face assets
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.MODEL_PROTOCOLS_HOME }}/cache
+          key: hf-smoke-assets-${{ hashFiles('protocols/*/*/configs/smoke.yaml') }}
+
+      - name: Run all protocol smoke tests
+        run: ./scripts/run_smoke_tests.sh
