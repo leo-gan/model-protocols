@@ -123,7 +123,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MODEL_PROTOCOLS_HOME: ${{ runner.temp }}/model-protocols-data
+      MODEL_PROTOCOLS_HOME: /tmp/model-protocols-data
       UV_LINK_MODE: hardlink
     steps:
       - uses: actions/checkout@v4
@@ -143,7 +143,7 @@ jobs:
       - name: Cache external Hugging Face assets
         uses: actions/cache@v4
         with:
-          path: ${{ env.MODEL_PROTOCOLS_HOME }}/cache
+          path: /tmp/model-protocols-data/cache
           key: hf-smoke-assets-${{ hashFiles('protocols/*/*/configs/smoke.yaml') }}
 
       - name: Run all protocol smoke tests

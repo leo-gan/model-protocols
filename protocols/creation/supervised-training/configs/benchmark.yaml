@@ -1,0 +1,16 @@
+tier: benchmark
+seed: 42
+device: auto
+
+dataset_id: zalando-datasets/fashion_mnist
+dataset_revision: 531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2
+dataset_license: MIT
+
+train_samples: 54000
+val_samples: 6000
+test_samples: 10000
+
+epochs: 15
+batch_size: 128
+lr: 0.002
+weight_decay: 0.01

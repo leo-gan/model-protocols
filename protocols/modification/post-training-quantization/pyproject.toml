@@ -1,0 +1,14 @@
+[project]
+name = "protocol-post-training-quantization"
+version = "0.1.0"
+description = "Pilot 3: Post-Training Quantization (Modification) - pure-PyTorch INT8/INT4 absmax PTQ and torchao on Qwen2.5-0.5B"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.26.0",
+    "pyyaml>=6.0.2",
+    "safetensors>=0.4.5",
+    "torch>=2.5.0",
+    "torchao>=0.10.0",
+    "transformers>=4.46.0",
+]
