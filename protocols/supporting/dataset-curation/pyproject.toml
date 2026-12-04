@@ -1,0 +1,11 @@
+[project]
+name = "protocol-dataset-curation"
+version = "0.1.0"
+description = "Protocol 11: Dataset Curation & Filtering (Supporting) - quality filtering, MinHash deduplication, and n-gram contamination checks"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.26.0",
+    "pyyaml>=6.0.2",
+    "torch>=2.5.0",
+]
