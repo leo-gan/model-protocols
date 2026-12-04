@@ -1,0 +1,29 @@
+tier: lab
+seed: 42
+device: auto
+
+dataset_id: Intel/orca_dpo_pairs
+dataset_revision: 624952e3f420ae18d88b31977ee2ea436c833abb
+dataset_license: Apache-2.0
+
+max_docs: 4000
+val_docs: 256
+vocab_size: 4096
+
+d_model: 384
+n_layers: 6
+n_heads: 6
+d_ff: 1024
+block_size: 256
+
+batch_size: 16
+grad_accum_steps: 2
+max_steps: 300
+warmup_steps: 30
+lr: 0.0015
+weight_decay: 0.1
+grad_clip: 1.0
+
+eval_batches: 64
+sample_prompt: "Question: Explain how photosynthesis works.\nAnswer:"
+sample_max_new_tokens: 64
