@@ -1,0 +1,61 @@
+name: Docs Site (MkDocs Material)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "mkdocs.yml"
+      - "docs/**"
+      - "protocols/*/*/README.md"
+      - "protocols/*/*/configs/production.md"
+      - "scripts/prepare_mkdocs.py"
+      - "scripts/generate_comparison_matrix.py"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "docs/uv.lock"
+
+      - name: Verify comparison matrix and build MkDocs Material site
+        run: |
+          uv run python scripts/generate_comparison_matrix.py --check
+          uv run python scripts/prepare_mkdocs.py
+          NO_MKDOCS_2_WARNING=1 uv run --project docs --frozen mkdocs build --strict
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .mkdocs-site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

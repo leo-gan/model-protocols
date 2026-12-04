@@ -1,0 +1,75 @@
+site_name: Model Protocols
+site_description: A code-first, locally reproducible engineering course covering model creation, post-training adaptation, and model transformation protocols.
+repo_url: https://github.com/leo-gan/model-protocols
+repo_name: leo-gan/model-protocols
+
+docs_dir: .mkdocs-docs
+site_dir: .mkdocs-site
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Comparison Matrix: comparison-matrix.md
+  - Course Handbook:
+      - Reference Environment: reference-environment.md
+      - Pinned Assets & Lineage: assets-and-lineage.md
+      - Protocol Template: protocol-template.md
+  - Creation Protocols:
+      - "1. Supervised Training": protocols/creation/supervised-training/README.md
+      - "8. Knowledge Distillation": protocols/creation/knowledge-distillation/README.md
+      - "12. Causal LM Pretraining": protocols/creation/causal-lm-pretraining/README.md
+  - Modification Protocols:
+      - "2. LoRA Fine-Tuning": protocols/modification/lora-finetuning/README.md
+      - "3. Post-Training Quantization": protocols/modification/post-training-quantization/README.md
+      - "5. Full Fine-Tuning (SFT)": protocols/modification/full-finetuning/README.md
+      - "6. QLoRA Fine-Tuning": protocols/modification/qlora-finetuning/README.md
+      - "7. DPO Alignment": protocols/modification/dpo-alignment/README.md
+      - "9. Weight Pruning": protocols/modification/weight-pruning/README.md
+      - "10. Model Merging": protocols/modification/model-merging/README.md
+  - Supporting Protocols:
+      - "4. Evaluation Harness": protocols/supporting/evaluation-harness/README.md
+      - "11. Dataset Curation": protocols/supporting/dataset-curation/README.md

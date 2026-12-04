@@ -1,0 +1,32 @@
+{
+  "timestamp_utc": "2026-12-04T01:09:06.360715+00:00",
+  "git_commit": "db6c947",
+  "python_version": "3.12.11",
+  "protocol": "supervised-training",
+  "category": "creation",
+  "tier": "benchmark",
+  "seed": 42,
+  "device": "cuda",
+  "gpu_name": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "dataset_id": "zalando-datasets/fashion_mnist",
+  "dataset_revision": "531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2",
+  "dataset_license": "MIT",
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "datasets": "5.2.0",
+    "numpy": "2.5.5"
+  },
+  "artifact_size_mb": 1.615,
+  "train_wall_seconds": 36.453,
+  "train_peak_vram_mb": 67.71,
+  "eval_wall_seconds": 0.464,
+  "eval_peak_vram_mb": 26.5,
+  "metrics": {
+    "best_val_loss": 0.200888,
+    "best_val_acc": 0.9315,
+    "test_loss": 0.219529,
+    "test_accuracy": 0.9263,
+    "test_macro_f1": 0.925916,
+    "test_samples": 10000
+  }
+}

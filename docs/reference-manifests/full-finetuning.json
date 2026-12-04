@@ -1,0 +1,42 @@
+{
+  "timestamp_utc": "2026-12-04T02:37:12.313722+00:00",
+  "git_commit": "6746626",
+  "python_version": "3.12.11",
+  "protocol": "full-finetuning",
+  "category": "modification",
+  "tier": "lab",
+  "seed": 42,
+  "device": "cuda",
+  "gpu_name": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "dtype": "torch.bfloat16",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "model_license": "Apache-2.0",
+  "dataset_id": "openai/gsm8k",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "dataset_license": "MIT",
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.26.0",
+    "datasets": "5.2.0"
+  },
+  "trainable_params": 494032768,
+  "total_params": 494032768,
+  "trainable_pct": 100.0,
+  "artifact_size_mb": 942.32,
+  "train_wall_seconds": 234.528,
+  "train_peak_vram_mb": 5422.94,
+  "eval_wall_seconds": 169.833,
+  "eval_peak_vram_mb": 1598.58,
+  "metrics": {
+    "eval_samples": 128,
+    "eval_gen_samples": 32,
+    "base_eval_loss": 0.786646,
+    "adapted_eval_loss": 0.570066,
+    "loss_delta": -0.216579,
+    "base_perplexity": 2.196,
+    "adapted_perplexity": 1.7684,
+    "base_exact_match": 0.25,
+    "adapted_exact_match": 0.375
+  }
+}
