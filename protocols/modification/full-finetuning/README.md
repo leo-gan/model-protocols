@@ -88,7 +88,7 @@ Compare Full SFT directly against LoRA on the identical `lab` or `benchmark` spl
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | RTX A2000 8GB GPU (`fp32+bf16`) | `494M (100%, 942.3 MB)` | `0.9912` / `2.69` | `0.8533` / `2.35` | `0.0% -> 0.0%` (n=2) | `1.64s` | `5,724 MB` |
 | **Lab** | RTX A2000 8GB GPU (`fp32+bf16`) | `494M (100%, 942.3 MB)` | `0.7866` / `2.20` | `0.5701` / `1.77` | `25.0% -> 37.5%` (n=32) | `234.5s` | `5,423 MB` |
-| **Benchmark** | 8GB GPU (`2,048` samples, 2 epochs) | `494M (100%, 942.3 MB)` | `0.7724` / `2.16` | Run `configs/benchmark.yaml` (~25 min) | TBD | TBD | `~5.4 GB` |
+| **Benchmark** | RTX A2000 8GB GPU (`fp32+bf16`) | `494M (100%, 942.3 MB)` | `0.7715` / `2.16` | `0.5152` / `1.67` | **`30.0% -> 34.0%`** (n=100) | `872.4s` | `5,439 MB` |
 
 ## 7. Failure Modes
 

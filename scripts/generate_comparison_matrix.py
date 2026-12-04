@@ -292,9 +292,9 @@ def render_pareto_svgs(records: dict[str, dict[str, Any]]) -> dict[str, str]:
 
     vram_offsets: dict[str, tuple[float, float, str]] = {
         "evaluation-harness": (10, -8, "start"),
-        "lora-finetuning": (10, 15, "start"),
-        "qlora-finetuning": (-10, -8, "end"),
-        "knowledge-distillation": (10, 16, "start"),
+        "lora-finetuning": (-10, -10, "end"),
+        "qlora-finetuning": (-10, 15, "end"),
+        "knowledge-distillation": (10, 14, "start"),
         "full-finetuning": (-10, -10, "end"),
         "post-training-quantization": (-10, -8, "end"),
         "weight-pruning": (-10, 4, "end"),
@@ -329,9 +329,9 @@ def render_pareto_svgs(records: dict[str, dict[str, Any]]) -> dict[str, str]:
     )
 
     art_offsets: dict[str, tuple[float, float, str]] = {
-        "qlora-finetuning": (10, 14, "start"),
-        "knowledge-distillation": (10, -8, "start"),
-        "lora-finetuning": (10, 4, "start"),
+        "lora-finetuning": (-10, -10, "end"),
+        "knowledge-distillation": (12, 4, "start"),
+        "qlora-finetuning": (-10, 16, "end"),
         "post-training-quantization": (-10, -8, "end"),
         "weight-pruning": (-10, 4, "end"),
         "full-finetuning": (-10, 4, "end"),
