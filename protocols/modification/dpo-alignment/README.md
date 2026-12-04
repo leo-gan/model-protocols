@@ -3,6 +3,7 @@
 > **Category:** Modification
 > **Base Model / Dataset:** `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `Intel/orca_dpo_pairs@624952e3f4` (`Apache-2.0`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~1.02 GB (reuses `Qwen2.5-0.5B` cache; `+36 MB` dataset) · **Prerequisites:** [LoRA Fine-Tuning](../lora-finetuning/README.md)
 
 ## 1. Motivation
 
@@ -53,6 +54,14 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Init:  dpo_loss=0.693147 (ln2=0.693147) margin=+0.0000
+Final: dpo_loss=0.000259 margin=+8.3886 pref_acc=1.000
+Glass-box DPO alignment check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/modification/dpo-alignment/`:
@@ -91,5 +100,25 @@ See [configs/production.md](configs/production.md) for multi-GPU scaling, precom
 ## 8. Exercises
 
 1. **KL temperature sweep ($\beta \in \{0.05, 0.1, 0.5\}$):** Run `configs/lab.yaml` across three values of `beta` and inspect how `mean_chosen_reward`, `mean_rejected_reward`, and `implicit_reward_accuracy` respond.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Larger $\beta$ (`0.5`) penalizes divergence from $\pi_{\text{ref}}$ more aggressively, shrinking `mean_reward_margin` and keeping `mean_chosen_reward` closer to `0`, whereas smaller $\beta$ (`0.05`) allows much larger margins at higher risk of likelihood displacement.
+   </details>
+
 2. **Detect likelihood displacement:** Increase `epochs: 5` and `lr: 0.0005` on `configs/lab.yaml` and observe whether `mean_chosen_reward` drops negative even while `mean_reward_margin` climbs.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Even though `implicit_reward_accuracy` stays near `98–100%` and `mean_reward_margin` grows larger, `mean_chosen_reward` sinks deeper negative (e.g., `<-3.0`), confirming the model is reducing likelihood on *both* responses rather than boosting the chosen answer.
+   </details>
+
 3. **Evaluate downstream math preservation:** Score the DPO adapter on GSM8K using `protocols/supporting/evaluation-harness/run.py --config configs/lab.yaml --adapter ~/model-protocols-data/artifacts/dpo-alignment/lab` to check whether general-chat DPO helped or slightly shifted math reasoning.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Compare the resulting manifest against `docs/reference-manifests/evaluation-harness.json` via `scripts/compare_results.py`. Expect a small GSM8K perplexity shift (alignment tax) because `orca_dpo_pairs` optimizes general instruction preferences rather than terse GSM8K `####` formatting.
+   </details>

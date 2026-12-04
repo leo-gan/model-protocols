@@ -10,7 +10,13 @@ python3 scripts/compare_results.py \
   ~/model-protocols-data/results/lora-finetuning/benchmark.json
 ```
 
-## 1. Shared Lineage Comparison (`Qwen/Qwen2.5-0.5B` on `openai/gsm8k`)
+## 1. Visual Tradeoff Frontiers (`Qwen/Qwen2.5-0.5B` on `openai/gsm8k`)
+
+![GSM8K Perplexity vs Peak VRAM](assets/pareto-vram.svg)
+
+![GSM8K Perplexity vs Saved Artifact Size](assets/pareto-artifact.svg)
+
+## 2. Shared Lineage Comparison (`Qwen/Qwen2.5-0.5B` on `openai/gsm8k`)
 
 All rows below evaluate the exact same pinned Apache-2.0 base model (`060db6499f`) and MIT benchmark (`740312add8`). Compare perplexity, exact match, artifact footprint, runtime, and peak VRAM across adaptation, distillation, compression, and zero-training merging:
 
@@ -25,7 +31,7 @@ All rows below evaluate the exact same pinned Apache-2.0 base model (`060db6499f
 | [Weight Pruning (20% Structured MLP)](../protocols/modification/weight-pruning/README.md) | `benchmark` (`256`) | `2.16 -> 2.33` (`+0.17`) | — | `822.2 MB` | `20.5s` | `3,475 MB` |
 | [Model Merging (DARE-TIES)](../protocols/modification/model-merging/README.md) | `benchmark` (`256`) | `2.49 -> 2.40` (`-0.08` vs. best) | — | `942.3 MB` | `16.8s` | `3,623 MB` |
 
-## 2. Full 12-Protocol Reference Matrix
+## 3. Full 12-Protocol Reference Matrix
 
 | # | Protocol | Category | Tier | Dataset | Key Verified Result | Artifact Size | Runtime | Peak VRAM |
 | ---: | --- | --- | --- | --- | --- | ---: | ---: | ---: |
@@ -42,7 +48,7 @@ All rows below evaluate the exact same pinned Apache-2.0 base model (`060db6499f
 | 11 | [Evaluation Harness](../protocols/supporting/evaluation-harness/README.md) | `supporting` | `benchmark` | `openai/gsm8k` | Base PPL `2.16`, EM `30.0%` (`[ 21.9%, 39.6% ]`), `77.0 tok/s` | — | `261.1s` | `3,595 MB` |
 | 12 | [Dataset Curation](../protocols/supporting/dataset-curation/README.md) | `supporting` | `benchmark` | `openai/gsm8k` | `7,473 -> 7,378` (`98.73%`), `94` leaks / `1` near-dup, `100%` needle catch | `3.9 MB` | `2.2s` | CPU (`0 MB`) |
 
-## Regenerating This Table
+## Regenerating Tables & Charts
 
 ```bash
 python3 scripts/generate_comparison_matrix.py

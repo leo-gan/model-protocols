@@ -3,6 +3,7 @@
 > **Category:** Creation / Modification
 > **Teacher -> Student:** `Qwen/Qwen2.5-1.5B@8faed761d4` -> `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `openai/gsm8k@740312add8` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~990 MB (`smoke`) / ~4.1 GB (`lab`/`benchmark`, includes `1.5B` teacher) · **Prerequisites:** [LoRA Fine-Tuning](../../modification/lora-finetuning/README.md)
 
 ## 1. Motivation
 
@@ -48,6 +49,15 @@ It verifies that the distilled student achieves strictly lower validation KL div
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Teacher (20,744 params): val_acc=0.867
+Student CE-only (800 params): val_acc=0.787 | KL(teacher||student)=1.1920
+Student KD      (800 params): val_acc=0.791 | KL(teacher||student)=0.4289
+Glass-box knowledge distillation check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/creation/knowledge-distillation/`:
@@ -91,5 +101,25 @@ See [configs/production.md](configs/production.md) for frontier-to-edge logit ca
 ## 8. Exercises
 
 1. **KD vs. pure LoRA SFT comparison:** Run `scripts/compare_results.py` on `lora-finetuning/lab.json` (`alpha=0`) vs. `knowledge-distillation/lab.json` (`alpha=0.5`, `1.5B -> 0.5B`) to measure the exact gain from teacher dark knowledge at identical student rank and compute.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Command from repo root: `python3 scripts/compare_results.py ~/model-protocols-data/results/lora-finetuning/lab.json ~/model-protocols-data/results/knowledge-distillation/lab.json`. Expect similar held-out perplexity (`~1.70–1.76`) with stronger greedy GSM8K exact match from KD (`34.4%` vs. `28.1%` on our reference RTX A2000 runs) because soft teacher probabilities penalize plausible-but-wrong arithmetic steps less harshly than one-hot targets.
+   </details>
+
 2. **Temperature sweep ($T \in \{1.0, 2.0, 4.0\}$):** Sweep `kd_temperature` in `configs/lab.yaml` and check how softer teacher distributions affect held-out GSM8K perplexity and exact match.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   At $T=1.0$, the teacher's distribution is sharp and behaves almost like hard labels; at $T=2.0$, top-64 runner-up probabilities carry rich dark knowledge; at $T \ge 4.0$, probabilities flatten too uniformly and hard-token accuracy begins to soften.
+   </details>
+
 3. **Top-$K$ truncation sensitivity:** Vary `top_k_logits` across `{8, 64, 256}` in `configs/lab.yaml` and compare `teacher_topk_cache_mb` against `adapted_perplexity`.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Cache size scales linearly with $K$ (`~3 MB` at $K=8$, `~24.5 MB` at $K=64$, `~98 MB` at $K=256$), while `adapted_perplexity` typically saturates by $K=64$ because >99% of probability mass in `Qwen2.5-1.5B` sits inside the top 64 tokens.
+   </details>

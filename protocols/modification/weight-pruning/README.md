@@ -3,6 +3,7 @@
 > **Category:** Modification
 > **Base Model / Dataset:** `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `openai/gsm8k@740312add8` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~995 MB (reused across all Qwen2.5-0.5B protocols) · **Prerequisites:** [Post-Training Quantization](../post-training-quantization/README.md)
 
 ## 1. Motivation
 
@@ -49,6 +50,14 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+50% Unstructured MSE: magnitude=0.4044 vs Wanda=0.0247 (16.4x better)
+50% Structured MLP:   params 65,536 -> 32,768 (shape (128, 128)), rel_MSE=1.31e-03
+Glass-box weight pruning check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/modification/weight-pruning/`:
@@ -85,5 +94,25 @@ Switch to `configs/lab.yaml` (`30%` Wanda unstructured) or `configs/benchmark.ya
 ## 8. Exercises
 
 1. **Wanda vs. Magnitude ablation:** Change `pruning_mode: wanda_unstructured` to `magnitude_unstructured` in `configs/lab.yaml` (`sparsity_ratio: 0.30`) and compare `perplexity_delta` via `scripts/compare_results.py`.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   At `30%` sparsity, `wanda_unstructured` only bumps GSM8K perplexity by `+0.075` (`2.27 -> 2.35`), whereas `magnitude_unstructured` ignores emergent activation outliers and incurs a noticeably larger perplexity penalty (`+0.25..0.60+`).
+   </details>
+
 2. **Pruning vs. PTQ frontier:** Compare `post-training-quantization/benchmark.json` (INT4) against `weight-pruning/benchmark.json` (`structured_mlp` 20%) using `scripts/compare_results.py` on the exact same `256` GSM8K test samples.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Command: `python3 scripts/compare_results.py docs/reference-manifests/post-training-quantization.json docs/reference-manifests/weight-pruning.json`. On our RTX A2000 baseline, `20%` structured MLP pruning has lower perplexity degradation (`+0.17` vs. `+0.35`) but less disk reduction (`822 MB` vs. `609 MB`) than weight-only INT4 PTQ.
+   </details>
+
 3. **Sparsity cliff sweep:** Sweep `sparsity_ratio` across `{0.10, 0.25, 0.40, 0.50}` on `configs/lab.yaml` to locate where `Qwen2.5-0.5B`'s GSM8K perplexity sharply degrades.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Expect flat perplexity up to `~25–30%` Wanda sparsity, a noticeable knee around `40%`, and rapid degradation past `50%` on a compact `0.5B` model (larger 7B–70B models tolerate `50%` Wanda much better due to higher parameter redundancy).
+   </details>

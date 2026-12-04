@@ -14,7 +14,11 @@ Every protocol is self-contained, uses isolated `uv` dependencies, runs offline 
 
 ## Quickstart
 
-1. Install [`uv`](https://docs.astral.sh/uv/) and verify Python 3.12 is available (see [Reference Environment](docs/reference-environment.md)).
+1. Install [`uv`](https://docs.astral.sh/uv/) and run the Day-1 environment preflight check (see [Reference Environment](docs/reference-environment.md)):
+
+   ```bash
+   python3 scripts/check_env.py
+   ```
 2. Optionally set an external data directory (defaults to `~/model-protocols-data`):
 
    ```bash
@@ -85,7 +89,9 @@ python3 scripts/compare_results.py \
 
 ## Reference Docs & Course Site
 
-- [Cross-Protocol Comparison Matrix](docs/comparison-matrix.md) (generated from verified 8GB GPU manifests in `docs/reference-manifests/`)
+- [Learning Path & Protocol Decision Guide](docs/learning-path.md) — 4-track study order and engineering protocol selector
+- [Cross-Protocol Comparison Matrix](docs/comparison-matrix.md) — Pareto charts & tables generated from verified 8GB GPU manifests in `docs/reference-manifests/`
+- [End-to-End Capstone Pipeline](docs/capstone-pipeline.md) — Composing curation, baseline eval, adaptation, and compression
 - [Reference Environment](docs/reference-environment.md)
 - [Pinned Assets & Model Lineage](docs/assets-and-lineage.md)
 - [Standard Protocol README Template](docs/protocol-template.md)
