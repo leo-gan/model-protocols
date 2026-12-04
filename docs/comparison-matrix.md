@@ -24,9 +24,9 @@ All rows below evaluate the exact same pinned Apache-2.0 base model (`060db6499f
 | --- | --- | --- | --- | ---: | ---: | ---: |
 | [Evaluation Harness (Base)](../protocols/supporting/evaluation-harness/README.md) | `benchmark` (`256`) | `2.16` (baseline) | `30.0%` (`n=100`) | — | `261.1s` | `3,595 MB` |
 | [LoRA Fine-Tuning](../protocols/modification/lora-finetuning/README.md) | `benchmark` (`256`) | `2.16 -> 1.72` (`-0.44`) | `30.0% -> 29.0%` | `33.6 MB` | `934.9s` | `2,689 MB` |
-| [Full Fine-Tuning (Adafactor SFT)](../protocols/modification/full-finetuning/README.md) | `lab` (`128`) | `2.20 -> 1.77` (`-0.43`) | `25.0% -> 37.5%` | `942.3 MB` | `234.5s` | `5,423 MB` |
-| [QLoRA Fine-Tuning (4-bit NF4)](../protocols/modification/qlora-finetuning/README.md) | `lab` (`128`) | `2.29 -> 1.74` (`-0.55`) | `21.9% -> 25.0%` | `8.3 MB` | `185.0s` | `2,569 MB` |
-| [Knowledge Distillation (1.5B -> 0.5B)](../protocols/creation/knowledge-distillation/README.md) | `lab` (`128`) | `2.20 -> 1.76` (`-0.43`) | `25.0% -> 34.4%` | `8.3 MB` | `140.5s` | `3,226 MB` |
+| [Full Fine-Tuning (Adafactor SFT)](../protocols/modification/full-finetuning/README.md) | `benchmark` (`256`) | `2.16 -> 1.67` (`-0.49`) | `30.0% -> 34.0%` | `942.3 MB` | `872.4s` | `5,439 MB` |
+| [QLoRA Fine-Tuning (4-bit NF4)](../protocols/modification/qlora-finetuning/README.md) | `benchmark` (`256`) | `2.25 -> 1.66` (`-0.58`) | `20.0% -> 32.0%` | `33.6 MB` | `940.1s` | `2,633 MB` |
+| [Knowledge Distillation (1.5B -> 0.5B)](../protocols/creation/knowledge-distillation/README.md) | `benchmark` (`256`) | `2.16 -> 1.69` (`-0.48`) | `30.0% -> 32.0%` | `33.6 MB` | `779.1s` | `3,253 MB` |
 | [Post-Training Quantization (INT4)](../protocols/modification/post-training-quantization/README.md) | `benchmark` (`256`) | `2.16 -> 2.51` (`+0.35`) | — | `609.2 MB` | `0.2s` | `3,255 MB` |
 | [Weight Pruning (20% Structured MLP)](../protocols/modification/weight-pruning/README.md) | `benchmark` (`256`) | `2.16 -> 2.33` (`+0.17`) | — | `822.2 MB` | `20.5s` | `3,475 MB` |
 | [Model Merging (DARE-TIES)](../protocols/modification/model-merging/README.md) | `benchmark` (`256`) | `2.49 -> 2.40` (`-0.08` vs. best) | — | `942.3 MB` | `16.8s` | `3,623 MB` |
@@ -36,13 +36,13 @@ All rows below evaluate the exact same pinned Apache-2.0 base model (`060db6499f
 | # | Protocol | Category | Tier | Dataset | Key Verified Result | Artifact Size | Runtime | Peak VRAM |
 | ---: | --- | --- | --- | --- | --- | ---: | ---: | ---: |
 | 1 | [Supervised Training](../protocols/creation/supervised-training/README.md) | `creation` | `benchmark` | `zalando-datasets/fashion_mnist` | Test acc `92.63%`, macro F1 `0.9259` | `1.6 MB` | `36.5s` | `68 MB` |
-| 2 | [Knowledge Distillation](../protocols/creation/knowledge-distillation/README.md) | `creation` | `lab` | `openai/gsm8k` | PPL `2.20 -> 1.76`, EM `25.0% -> 34.4%` | `8.3 MB` | `140.5s` | `3,226 MB` |
+| 2 | [Knowledge Distillation](../protocols/creation/knowledge-distillation/README.md) | `creation` | `benchmark` | `openai/gsm8k` | PPL `2.16 -> 1.69`, EM `30.0% -> 32.0%` | `33.6 MB` | `779.1s` | `3,253 MB` |
 | 3 | [Causal LM Pretraining](../protocols/creation/causal-lm-pretraining/README.md) | `creation` | `benchmark` | `Intel/orca_dpo_pairs` | `27.8M` params, val PPL `51.4`, BPB `1.652` (random `3.490`) | `106.0 MB` | `201.9s` | `1,672 MB` |
 | 4 | [LoRA Fine-Tuning](../protocols/modification/lora-finetuning/README.md) | `modification` | `benchmark` | `openai/gsm8k` | PPL `2.16 -> 1.72`, EM `30.0% -> 29.0%` | `33.6 MB` | `934.9s` | `2,689 MB` |
-| 5 | [Full Fine-Tuning (SFT)](../protocols/modification/full-finetuning/README.md) | `modification` | `lab` | `openai/gsm8k` | PPL `2.20 -> 1.77`, EM `25.0% -> 37.5%` | `942.3 MB` | `234.5s` | `5,423 MB` |
-| 6 | [QLoRA Fine-Tuning](../protocols/modification/qlora-finetuning/README.md) | `modification` | `lab` | `openai/gsm8k` | PPL `2.29 -> 1.74`, EM `21.9% -> 25.0%` | `8.3 MB` | `185.0s` | `2,569 MB` |
+| 5 | [Full Fine-Tuning (SFT)](../protocols/modification/full-finetuning/README.md) | `modification` | `benchmark` | `openai/gsm8k` | PPL `2.16 -> 1.67`, EM `30.0% -> 34.0%` | `942.3 MB` | `872.4s` | `5,439 MB` |
+| 6 | [QLoRA Fine-Tuning](../protocols/modification/qlora-finetuning/README.md) | `modification` | `benchmark` | `openai/gsm8k` | PPL `2.25 -> 1.66`, EM `20.0% -> 32.0%` | `33.6 MB` | `940.1s` | `2,633 MB` |
 | 7 | [Post-Training Quantization](../protocols/modification/post-training-quantization/README.md) | `modification` | `benchmark` | `openai/gsm8k` | INT4 PPL `2.16 -> 2.51` (`+0.35`), `1.55x` smaller | `609.2 MB` | `0.2s` | `3,255 MB` |
-| 8 | [DPO Alignment](../protocols/modification/dpo-alignment/README.md) | `modification` | `lab` | `Intel/orca_dpo_pairs` | DPO loss `0.693 -> 0.110`, reward acc `98.4%` | `8.3 MB` | `184.5s` | `2,838 MB` |
+| 8 | [DPO Alignment](../protocols/modification/dpo-alignment/README.md) | `modification` | `benchmark` | `Intel/orca_dpo_pairs` | DPO loss `0.693 -> 0.016`, reward acc `99.2%` | `33.6 MB` | `1042.5s` | `2,940 MB` |
 | 9 | [Weight Pruning](../protocols/modification/weight-pruning/README.md) | `modification` | `benchmark` | `openai/gsm8k` | Structured MLP `-12.7%` params, PPL `2.16 -> 2.33` | `822.2 MB` | `20.5s` | `3,475 MB` |
 | 10 | [Model Merging](../protocols/modification/model-merging/README.md) | `modification` | `benchmark` | `openai/gsm8k` | DARE-TIES PPL `2.40` (`-0.0826` vs. best parent) | `942.3 MB` | `16.8s` | `3,623 MB` |
 | 11 | [Evaluation Harness](../protocols/supporting/evaluation-harness/README.md) | `supporting` | `benchmark` | `openai/gsm8k` | Base PPL `2.16`, EM `30.0%` (`[ 21.9%, 39.6% ]`), `77.0 tok/s` | — | `261.1s` | `3,595 MB` |

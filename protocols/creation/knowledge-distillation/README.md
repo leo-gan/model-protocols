@@ -87,7 +87,7 @@ See [configs/production.md](configs/production.md) for frontier-to-edge logit ca
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | `0.5B -> 0.5B` (self-KD) | RTX A2000 8GB GPU (`bf16`) | `2.69` | `2.69 -> 2.54` (`-0.058` loss) | `0.0% -> 0.0%` (n=1) | `1.40s` | `1,914 MB` |
 | **Lab** | `1.5B -> 0.5B` | RTX A2000 8GB GPU (`bf16`) | `2.03` | `2.20 -> 1.76` (`-0.220` loss) | **`25.0% -> 34.4%`** (n=32)* | `140.5s` | `3,226 MB` |
-| **Benchmark** | `1.5B -> 0.5B` | 8GB GPU (`2,048` samples) | `~1.98` | Run `configs/benchmark.yaml` | TBD | TBD | `~3.5 GB` |
+| **Benchmark** | `1.5B -> 0.5B` | RTX A2000 8GB GPU (`bf16`) | `2.00` | `2.16 -> 1.69` (`-0.250` loss) | **`30.0% -> 32.0%`** (n=100) | `779.1s` | `3,253 MB` |
 
 *\*Compare directly with Pilot 2 (`lora-finetuning` `lab`): using the identical `r=16` (`8.28 MB`) adapter, 512 train samples, and 2 epochs, distilling soft top-64 logits from `Qwen2.5-1.5B` lifts GSM8K exact match from `28.1%` (CE-only LoRA) to **`34.4%`** while staying at `3.2 GB` peak VRAM.*
 

@@ -90,7 +90,7 @@ Compare QLoRA directly against `bf16` LoRA and Full SFT on the identical `lab` o
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | RTX A2000 8GB GPU (`nf4+bf16`) | `540,672` (`2.08 MB`) | `1.0879` / `2.97` | `1.0440` / `2.84` | `0.0% -> 0.0%` (n=1) | `0.98s` | `1,826 / 890 MB` |
 | **Lab** | RTX A2000 8GB GPU (`nf4+bf16`) | `2,162,688` (`8.28 MB`) | `0.8285` / `2.29` | `0.5537` / `1.74` | `21.9% -> 25.0%` (n=32) | `185.0s` | `2,569 / 1,706 MB` |
-| **Benchmark** | 8GB GPU (`2,048` samples, 2 epochs) | `8,798,208` (`33.6 MB`) | `~0.83` / `~2.29` | Run `configs/benchmark.yaml` (~22 min) | TBD | TBD | `~2.6 GB` |
+| **Benchmark** | RTX A2000 8GB GPU (`nf4+bf16`) | `8,798,208` (`33.6 MB`) | `0.8096` / `2.25` | `0.5085` / `1.66` | **`20.0% -> 32.0%`** (n=100) | `940.1s` | `2,633 / 1,794 MB` |
 
 ## 7. Failure Modes
 

@@ -68,6 +68,16 @@ class TestPhase4Packaging(unittest.TestCase):
                 3,
                 f"{readme} should include collapsible Hint & Expected Outcome blocks for all 3 exercises",
             )
+            self.assertNotIn("TBD", text, f"{readme} still contains placeholder TBD metrics")
+
+    def test_all_reference_manifests_are_benchmark_tier(self) -> None:
+        import json
+
+        manifests = sorted((REPO_ROOT / "docs" / "reference-manifests").glob("*.json"))
+        self.assertEqual(len(manifests), 12)
+        for p in manifests:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            self.assertEqual(rec["tier"], "benchmark", f"{p.name} should be a verified benchmark manifest")
 
     def test_check_env_returns_structured_diagnostics(self) -> None:
         info = check_env.inspect_environment(REPO_ROOT)

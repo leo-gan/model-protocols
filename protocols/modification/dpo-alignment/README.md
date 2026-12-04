@@ -86,7 +86,7 @@ See [configs/production.md](configs/production.md) for multi-GPU scaling, precom
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | RTX A2000 8GB GPU (`bf16`) | `8 / 8` | `0.6931 -> 0.6463` | `75.0%` | `+0.10` (`+0.08 / -0.02`) | `1.28s` | `2,184 MB` |
 | **Lab** | RTX A2000 8GB GPU (`bf16`) | `256 / 64` | `0.6931 -> 0.1097` | `98.4%` (`raw 62.5 -> 68.8%`) | `+5.13` (`-1.27 / -6.40`)* | `184.5s` | `2,838 MB` |
-| **Benchmark** | 8GB GPU (`1,024 / 128` pairs) | `1,024 / 128` | `0.6931 -> TBD` | Run `configs/benchmark.yaml` | TBD | TBD | `~2.9 GB` |
+| **Benchmark** | RTX A2000 8GB GPU (`bf16`) | `1,024 / 128` | `0.6931 -> 0.0163` | `99.2%` (`raw 64.8 -> 83.6%`) | `+12.96` (`-3.86 / -16.82`) | `1,042.5s` | `2,940 MB` |
 
 *\*Note: In the 2-epoch `lab` run, `mean_chosen_reward` turns negative (`-1.27`) while `mean_rejected_reward` drops much steeper (`-6.40`) — a textbook real-world observation of DPO likelihood displacement (see Failure Modes below).*
 
