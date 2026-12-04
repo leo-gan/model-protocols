@@ -1,0 +1,39 @@
+tier: lab
+seed: 42
+device: auto
+
+teacher_model_id: Qwen/Qwen2.5-1.5B
+teacher_model_revision: 8faed761d45a263340a0528343f099c05c9a4323
+model_id: Qwen/Qwen2.5-0.5B
+model_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_license: Apache-2.0
+
+dataset_id: openai/gsm8k
+dataset_revision: 740312add88f781978c0658806c59bc2815b9866
+dataset_license: MIT
+
+train_samples: 512
+eval_samples: 128
+eval_gen_samples: 32
+max_seq_len: 384
+max_new_tokens: 192
+
+top_k_logits: 64
+kd_temperature: 2.0
+kd_alpha: 0.5
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+epochs: 2
+batch_size: 2
+grad_accum_steps: 8
+lr: 0.0002
+weight_decay: 0.01
+gradient_checkpointing: true

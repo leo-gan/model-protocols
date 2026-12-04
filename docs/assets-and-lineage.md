@@ -27,6 +27,7 @@ All LLM modification protocols (LoRA, Post-Training Quantization, and subsequent
 | --- | --- | --- | --- | --- | --- |
 | **Supervised Training (Pilot 1)** | `zalando-datasets/fashion_mnist` | `default` | MIT | No | `531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2` |
 | **Shared LLM Task & Eval Benchmark** | `openai/gsm8k` | `main` | MIT | No | `740312add88f781978c0658806c59bc2815b9866` |
+| **Preference Alignment (DPO)** | `Intel/orca_dpo_pairs` | `default` (`orca_rlhf.jsonl`) | Apache-2.0 | No | `624952e3f420ae18d88b31977ee2ea436c833abb` |
 
 ### Why `openai/gsm8k` as the Shared LLM Benchmark?
 

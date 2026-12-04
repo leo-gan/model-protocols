@@ -1,0 +1,13 @@
+[project]
+name = "protocol-dpo-alignment"
+version = "0.1.0"
+description = "Protocol 7: Direct Preference Optimization (DPO) - pure-PyTorch DPO objective and LoRA-shared-reference DPO on Qwen2.5-0.5B"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "huggingface-hub>=0.26.0",
+    "peft>=0.13.0",
+    "pyyaml>=6.0.2",
+    "safetensors>=0.4.5",
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+]

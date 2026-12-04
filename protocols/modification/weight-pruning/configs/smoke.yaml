@@ -1,0 +1,19 @@
+tier: smoke
+seed: 42
+device: auto
+
+model_id: Qwen/Qwen2.5-0.5B
+model_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_license: Apache-2.0
+
+dataset_id: openai/gsm8k
+dataset_revision: 740312add88f781978c0658806c59bc2815b9866
+dataset_license: MIT
+
+pruning_mode: wanda_unstructured
+sparsity_ratio: 0.20
+calib_samples: 4
+eval_samples: 8
+max_seq_len: 128
+batch_size: 2
+bench_gen_tokens: 16

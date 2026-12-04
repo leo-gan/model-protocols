@@ -1,0 +1,14 @@
+[project]
+name = "protocol-knowledge-distillation"
+version = "0.1.0"
+description = "Protocol 8: Knowledge Distillation (Creation/Mod) - pure-PyTorch Hinton KL distillation and Qwen2.5-1.5B -> 0.5B top-K logit transfer"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.26.0",
+    "peft>=0.13.0",
+    "pyyaml>=6.0.2",
+    "safetensors>=0.4.5",
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+]

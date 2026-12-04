@@ -1,0 +1,32 @@
+tier: lab
+seed: 42
+device: auto
+
+model_id: Qwen/Qwen2.5-0.5B
+model_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_license: Apache-2.0
+
+dataset_id: Intel/orca_dpo_pairs
+dataset_revision: 624952e3f420ae18d88b31977ee2ea436c833abb
+dataset_license: Apache-2.0
+
+train_samples: 256
+eval_samples: 64
+max_seq_len: 384
+
+beta: 0.1
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+epochs: 2
+batch_size: 2
+grad_accum_steps: 8
+lr: 0.0001
+weight_decay: 0.01
+gradient_checkpointing: true
