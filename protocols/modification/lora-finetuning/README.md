@@ -78,8 +78,10 @@ For 8GB GPU learning and comparison runs, switch to `configs/lab.yaml` or `confi
 | Tier | Hardware Measured | Trainable Params | Base Loss / PPL | Adapted Loss / PPL | Exact Match (Base -> Adapted) | Train Wall Time | Peak VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | CPU (x86_64, 20 threads) | `540,672` (`0.109%`, `2.08 MB`) | `0.9873` / `2.68` | `0.9259` / `2.52` | `0.00 -> 0.00` (n=2) | `6.18s` | `0 MB (CPU)` |
-| **Lab** | 8GB GPU (pending CUDA run) | TBD | TBD | TBD | TBD | TBD | TBD |
-| **Benchmark** | 8GB GPU (pending CUDA run) | TBD | TBD | TBD | TBD | TBD | TBD |
+| **Lab** | RTX A2000 8GB GPU (`bf16`) | `2,162,688` (`0.436%`, `8.28 MB`) | `0.7869` / `2.20` | `0.5278` / `1.70` | `25.0% -> 28.1%` (n=32) | `104.4s` | `2,587 MB` |
+| **Benchmark** | RTX A2000 8GB GPU (`bf16`) | `8,798,208` (`1.750%`, `33.61 MB`) | `0.7721` / `2.16` | `0.5446` / `1.72` | `30.0% -> 29.0%` (n=100)* | `934.9s` | `2,689 MB` |
+
+*\*Note: By epoch 3 on 2,048 examples with all-linear adapters (`8.80M` trainable params), training loss drops to `~0.22` while held-out answer loss plateaus (`0.5446` vs. `0.5278` in 2-epoch `lab`) and greedy exact match slips slightly (`30% -> 29%`). This illustrates a real SFT/LoRA failure mode: over-training a 0.5B base model on a narrow subset memorizes formatting/solutions without lifting multi-step arithmetic accuracy unless epochs/LR are regularized.*
 
 ## 7. Failure Modes
 

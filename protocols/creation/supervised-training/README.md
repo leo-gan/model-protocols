@@ -82,8 +82,8 @@ For longer runs on an 8GB GPU, swap `--config configs/smoke.yaml` for `configs/l
 | Tier | Hardware Measured | Train Samples | Epochs | Test Loss | Test Accuracy | Test Macro-F1 | Train Wall Time | Peak VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | CPU (x86_64, 20 threads) | 512 | 3 | `0.7829` | `70.31%` | `0.6974` | `0.42s` | `0 MB (CPU)` |
-| **Lab** | 8GB GPU (pending CUDA run) | 12,000 | 8 | TBD | TBD | TBD | TBD | TBD |
-| **Benchmark** | 8GB GPU (pending CUDA run) | 54,000 | 15 | TBD | TBD | TBD | TBD | TBD |
+| **Lab** | RTX A2000 8GB GPU | 12,000 | 8 | `0.3101` | `89.75%` | `0.8983` | `4.86s` | `67.7 MB` |
+| **Benchmark** | RTX A2000 8GB GPU | 54,000 | 15 | `0.2195` | `92.63%` | `0.9259` | `36.45s` | `67.7 MB` |
 
 ## 7. Failure Modes
 

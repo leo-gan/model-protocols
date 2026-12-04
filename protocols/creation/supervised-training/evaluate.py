@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import subprocess
+import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
-_DATA_HOME = Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
-os.environ["HF_HOME"] = str(_DATA_HOME / "cache" / "huggingface")
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["HF_DATASETS_OFFLINE"] = "1"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.manifest import write_manifest
+from shared.paths import artifact_dir as resolve_artifact_dir, configure_offline_hf_env, hf_cache_dir, result_path as resolve_result_path
+
+configure_offline_hf_env()
 
 import datasets
 import numpy as np
@@ -22,14 +24,7 @@ import torch.nn as nn
 import yaml
 from torch.utils.data import DataLoader, TensorDataset
 
-from run import FashionCNN, load_fashion_tensors, resolve_data_home, resolve_device, seed_everything
-
-
-def git_commit_sha() -> str:
-    try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-    except Exception:
-        return "unknown"
+from run import FashionCNN, load_fashion_tensors, resolve_device, seed_everything
 
 
 def macro_f1_score(preds: torch.Tensor, targets: torch.Tensor, num_classes: int = 10) -> float:
@@ -53,11 +48,9 @@ def main() -> None:
     seed_everything(int(cfg["seed"]))
     device = resolve_device(cfg["device"])
 
-    data_home = resolve_data_home()
-    hf_cache = data_home / "cache" / "huggingface"
-    artifact_dir = data_home / "artifacts" / "supervised-training" / cfg["tier"]
-    result_path = data_home / "results" / "supervised-training" / f"{cfg['tier']}.json"
-    result_path.parent.mkdir(parents=True, exist_ok=True)
+    hf_cache = hf_cache_dir()
+    artifact_dir = resolve_artifact_dir("supervised-training", cfg["tier"])
+    result_path = resolve_result_path("supervised-training", cfg["tier"])
 
     ckpt_path = artifact_dir / "model.pt"
     if not ckpt_path.exists():
@@ -108,10 +101,9 @@ def main() -> None:
         "protocol": "supervised-training",
         "category": "creation",
         "tier": cfg["tier"],
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit": git_commit_sha(),
         "seed": int(cfg["seed"]),
         "device": str(device),
+        "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "dataset_id": cfg["dataset_id"],
         "dataset_revision": cfg["dataset_revision"],
         "dataset_license": cfg["dataset_license"],
@@ -134,7 +126,7 @@ def main() -> None:
             "test_samples": len(targets),
         },
     }
-    result_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_manifest(result_path, manifest, repo_root=REPO_ROOT)
 
     print(f"test_loss={test_loss:.4f} test_accuracy={test_acc:.4f} test_macro_f1={test_macro_f1:.4f}")
     print(f"Manifest written to {result_path}")

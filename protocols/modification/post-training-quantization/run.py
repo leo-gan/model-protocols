@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import random
+import sys
 import time
 from pathlib import Path
 
-_DATA_HOME = Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
-os.environ["HF_HOME"] = str(_DATA_HOME / "cache" / "huggingface")
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["HF_DATASETS_OFFLINE"] = "1"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.paths import artifact_dir as resolve_artifact_dir, configure_offline_hf_env, hf_cache_dir
+
+configure_offline_hf_env()
 
 import torch
 import torch.nn as nn
@@ -22,10 +24,6 @@ from huggingface_hub import snapshot_download
 from torchao.quantization import Int8WeightOnlyConfig, IntxWeightOnlyConfig, quantize_
 from torchao.quantization.granularity import PerGroup
 from transformers import AutoModelForCausalLM
-
-
-def resolve_data_home() -> Path:
-    return Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
 
 
 def resolve_device(requested: str) -> torch.device:
@@ -74,10 +72,8 @@ def main() -> None:
     device = resolve_device(cfg["device"])
     dtype = resolve_dtype(device)
 
-    data_home = resolve_data_home()
-    hf_cache = data_home / "cache" / "huggingface"
-    artifact_dir = data_home / "artifacts" / "post-training-quantization" / cfg["tier"]
-    artifact_dir.mkdir(parents=True, exist_ok=True)
+    hf_cache = hf_cache_dir()
+    artifact_dir = resolve_artifact_dir("post-training-quantization", cfg["tier"])
 
     model_dir = Path(
         snapshot_download(
@@ -115,9 +111,9 @@ def main() -> None:
     )
 
     out_path = artifact_dir / "quantized_state.pt"
-    # Save state dict on CPU for portable offline reload
-    cpu_state = {k: v.cpu() for k, v in model.state_dict().items()}
-    torch.save(cpu_state, out_path)
+    # Move model to CPU as a unit so tied embed_tokens/lm_head keep shared storage on disk
+    model = model.to("cpu")
+    torch.save(model.state_dict(), out_path)
     quant_disk_mb = out_path.stat().st_size / (1024**2)
 
     summary = {

@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import random
+import sys
 import time
 from pathlib import Path
 
-# Enforce strictly offline execution and route all HF caches into MODEL_PROTOCOLS_HOME
-_DATA_HOME = Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
-os.environ["HF_HOME"] = str(_DATA_HOME / "cache" / "huggingface")
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["HF_DATASETS_OFFLINE"] = "1"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.paths import artifact_dir as resolve_artifact_dir, configure_offline_hf_env, hf_cache_dir
+
+configure_offline_hf_env()
 
 import numpy as np
 import torch
@@ -25,10 +27,6 @@ from torch.utils.data import DataLoader, TensorDataset
 
 FASHION_MEAN = 0.2860
 FASHION_STD = 0.3530
-
-
-def resolve_data_home() -> Path:
-    return Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
 
 
 def resolve_device(requested: str) -> torch.device:
@@ -122,10 +120,8 @@ def main() -> None:
     seed_everything(int(cfg["seed"]))
     device = resolve_device(cfg["device"])
 
-    data_home = resolve_data_home()
-    hf_cache = data_home / "cache" / "huggingface"
-    artifact_dir = data_home / "artifacts" / "supervised-training" / cfg["tier"]
-    artifact_dir.mkdir(parents=True, exist_ok=True)
+    hf_cache = hf_cache_dir()
+    artifact_dir = resolve_artifact_dir("supervised-training", cfg["tier"])
 
     total_train_needed = int(cfg["train_samples"]) + int(cfg["val_samples"])
     x_all, y_all = load_fashion_tensors(

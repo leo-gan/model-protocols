@@ -6,17 +6,18 @@ import argparse
 import gc
 import json
 import math
-import os
-import subprocess
+import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
-_DATA_HOME = Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
-os.environ["HF_HOME"] = str(_DATA_HOME / "cache" / "huggingface")
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["HF_DATASETS_OFFLINE"] = "1"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.manifest import write_manifest
+from shared.paths import artifact_dir as resolve_artifact_dir, configure_offline_hf_env, hf_cache_dir, result_path as resolve_result_path
+
+configure_offline_hf_env()
 
 import datasets
 import torch
@@ -28,14 +29,7 @@ from huggingface_hub import snapshot_download
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
-from run import resolve_data_home, resolve_device, resolve_dtype, seed_everything
-
-
-def git_commit_sha() -> str:
-    try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-    except Exception:
-        return "unknown"
+from run import resolve_device, resolve_dtype, seed_everything
 
 
 def format_prompt(question: str) -> str:
@@ -167,11 +161,9 @@ def main() -> None:
     device = resolve_device(cfg["device"])
     dtype = resolve_dtype(device)
 
-    data_home = resolve_data_home()
-    hf_cache = data_home / "cache" / "huggingface"
-    artifact_dir = data_home / "artifacts" / "post-training-quantization" / cfg["tier"]
-    result_path = data_home / "results" / "post-training-quantization" / f"{cfg['tier']}.json"
-    result_path.parent.mkdir(parents=True, exist_ok=True)
+    hf_cache = hf_cache_dir()
+    artifact_dir = resolve_artifact_dir("post-training-quantization", cfg["tier"])
+    result_path = resolve_result_path("post-training-quantization", cfg["tier"])
 
     quant_ckpt = artifact_dir / "quantized_state.pt"
     if not quant_ckpt.exists():
@@ -241,10 +233,9 @@ def main() -> None:
         "protocol": "post-training-quantization",
         "category": "modification",
         "tier": cfg["tier"],
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit": git_commit_sha(),
         "seed": int(cfg["seed"]),
         "device": str(device),
+        "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "dtype": str(dtype),
         "model_id": cfg["model_id"],
         "model_revision": cfg["model_revision"],
@@ -279,7 +270,7 @@ def main() -> None:
             "quant_peak_vram_mb": round(quant_stats["peak_vram_mb"], 2),
         },
     }
-    result_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_manifest(result_path, manifest, repo_root=REPO_ROOT)
 
     print(
         f"Base:  loss={base_stats['loss']:.4f} ppl={base_stats['perplexity']:.2f} "

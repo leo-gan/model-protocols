@@ -72,11 +72,13 @@ For full 8GB GPU evaluation runs, switch to `configs/lab.yaml` (`int8_weight_onl
 
 ## 6. Expected Results
 
-| Tier | Method | Hardware Measured | Base PPL -> Quant PPL | Artifact Size (Base -> Quant) | Decode tok/s (Base -> Quant) | Peak VRAM |
+| Tier | Method | Hardware Measured | Base PPL -> Quant PPL | Artifact Size (Base -> Quant) | Decode tok/s (Base -> Quant) | Peak VRAM (Base -> Quant) |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Smoke** | `int8_weight_only` | CPU (x86_64, 20 threads) | `2.69 -> 2.68` (`-0.0048`) | `942.3 MB -> 602.7 MB` (`1.56x`) | `18.17 -> 13.35 tok/s` (eager CPU) | `0 MB (CPU)` |
-| **Lab** | `int8_weight_only` | 8GB GPU (pending CUDA run) | TBD | TBD | TBD | TBD |
-| **Benchmark** | `int4_weight_only` | 8GB GPU (pending CUDA run) | TBD | TBD | TBD | TBD |
+| **Lab** | `int8_weight_only` | RTX A2000 8GB GPU (`bf16`) | `2.27 -> 2.28` (`+0.0027`) | `942.3 MB -> 602.7 MB` (`1.56x`) | `60.99 -> 45.07 tok/s` (eager) | `2,758 -> 2,411 MB` |
+| **Benchmark** | `int4_weight_only` (`g=128`) | RTX A2000 8GB GPU (`bf16`) | `2.16 -> 2.51` (`+0.3487`) | `942.3 MB -> 609.3 MB` (`1.55x`*) | `74.75 -> 22.95 tok/s` (eager) | `3,595 -> 3,255 MB` |
+
+*\*Note: `torchao`'s portable `IntxWeightOnlyConfig` defaults to `unpacked_to_int8` storage (one `int8` byte per 4-bit weight + `bf16` group scales) so the same checkpoint loads identically on CPU and CUDA without fused external kernels. See `mechanism.py` for true nibble-packed INT4 (`3.56x` vs `fp16`) and `configs/production.md` for fused Marlin/AWQ serving engines that turn memory reduction into decode speedups.*
 
 ## 7. Failure Modes
 
