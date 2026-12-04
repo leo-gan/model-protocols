@@ -101,24 +101,27 @@ See [configs/production.md](configs/production.md) for multi-GPU scaling, precom
 
 1. **KL temperature sweep ($\beta \in \{0.05, 0.1, 0.5\}$):** Run `configs/lab.yaml` across three values of `beta` and inspect how `mean_chosen_reward`, `mean_rejected_reward`, and `implicit_reward_accuracy` respond.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Larger $\beta$ (`0.5`) penalizes divergence from $\pi_{\text{ref}}$ more aggressively, shrinking `mean_reward_margin` and keeping `mean_chosen_reward` closer to `0`, whereas smaller $\beta$ (`0.05`) allows much larger margins at higher risk of likelihood displacement.
-   </details>
+    Larger $\beta$ (`0.5`) penalizes divergence from $\pi_{\text{ref}}$ more aggressively, shrinking `mean_reward_margin` and keeping `mean_chosen_reward` closer to `0`, whereas smaller $\beta$ (`0.05`) allows much larger margins at higher risk of likelihood displacement.
+
+    </details>
 
 2. **Detect likelihood displacement:** Increase `epochs: 5` and `lr: 0.0005` on `configs/lab.yaml` and observe whether `mean_chosen_reward` drops negative even while `mean_reward_margin` climbs.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Even though `implicit_reward_accuracy` stays near `98–100%` and `mean_reward_margin` grows larger, `mean_chosen_reward` sinks deeper negative (e.g., `<-3.0`), confirming the model is reducing likelihood on *both* responses rather than boosting the chosen answer.
-   </details>
+    Even though `implicit_reward_accuracy` stays near `98–100%` and `mean_reward_margin` grows larger, `mean_chosen_reward` sinks deeper negative (e.g., `<-3.0`), confirming the model is reducing likelihood on *both* responses rather than boosting the chosen answer.
+
+    </details>
 
 3. **Evaluate downstream math preservation:** Score the DPO adapter on GSM8K using `protocols/supporting/evaluation-harness/run.py --config configs/lab.yaml --adapter ~/model-protocols-data/artifacts/dpo-alignment/lab` to check whether general-chat DPO helped or slightly shifted math reasoning.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Compare the resulting manifest against `docs/reference-manifests/evaluation-harness.json` via `scripts/compare_results.py`. Expect a small GSM8K perplexity shift (alignment tax) because `orca_dpo_pairs` optimizes general instruction preferences rather than terse GSM8K `####` formatting.
-   </details>
+    Compare the resulting manifest against `docs/reference-manifests/evaluation-harness.json` via `scripts/compare_results.py`. Expect a small GSM8K perplexity shift (alignment tax) because `orca_dpo_pairs` optimizes general instruction preferences rather than terse GSM8K `####` formatting.
+
+    </details>

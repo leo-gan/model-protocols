@@ -99,24 +99,27 @@ See [configs/production.md](configs/production.md) for multi-GPU batched evaluat
 
 1. **Score a LoRA adapter vs. Base:** Run `run.py --config configs/lab.yaml` on the base model and again with `--adapter ~/model-protocols-data/artifacts/lora-finetuning/lab`, then inspect `predictions.jsonl` side by side to count how many questions flipped from wrong to right (and right to wrong!).
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Even when net exact match improves by only +1–3 questions on `n=32`, per-example diffs almost always reveal *both* newly solved problems (often fixed formatting or clearer step-by-step arithmetic) and regressions on questions the base model previously solved.
-   </details>
+    Even when net exact match improves by only +1–3 questions on `n=32`, per-example diffs almost always reveal *both* newly solved problems (often fixed formatting or clearer step-by-step arithmetic) and regressions on questions the base model previously solved.
+
+    </details>
 
 2. **Audit `hash_format_rate`:** Compare `hash_format_rate` on base `Qwen2.5-0.5B` vs. LoRA-adapted `Qwen2.5-0.5B` to separate format learning from arithmetic improvement.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Base `Qwen2.5-0.5B` emits GSM8K's `#### <number>` format on only `~3%` of benchmark test questions (relying on fallback number extraction), whereas LoRA/SFT drives `hash_format_rate` close to `80–100%`.
-   </details>
+    Base `Qwen2.5-0.5B` emits GSM8K's `#### <number>` format on only `~3%` of benchmark test questions (relying on fallback number extraction), whereas LoRA/SFT drives `hash_format_rate` close to `80–100%`.
+
+    </details>
 
 3. **Break token weighting:** In `mechanism.py`, compare token-weighted vs. unweighted batch perplexity as the ratio of sequence lengths varies from `1:1` to `1:20`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   At `1:1` equal lengths, batch-averaged loss and token-weighted loss are identical. As length skew grows to `1:20`, a single short high-loss batch can inflate naive batch-averaged perplexity by >5× while true token-weighted perplexity stays stable.
-   </details>
+    At `1:1` equal lengths, batch-averaged loss and token-weighted loss are identical. As length skew grows to `1:20`, a single short high-loss batch can inflate naive batch-averaged perplexity by >5× while true token-weighted perplexity stays stable.
+
+    </details>

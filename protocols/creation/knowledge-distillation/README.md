@@ -102,24 +102,27 @@ See [configs/production.md](configs/production.md) for frontier-to-edge logit ca
 
 1. **KD vs. pure LoRA SFT comparison:** Run `scripts/compare_results.py` on `lora-finetuning/lab.json` (`alpha=0`) vs. `knowledge-distillation/lab.json` (`alpha=0.5`, `1.5B -> 0.5B`) to measure the exact gain from teacher dark knowledge at identical student rank and compute.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Command from repo root: `python3 scripts/compare_results.py ~/model-protocols-data/results/lora-finetuning/lab.json ~/model-protocols-data/results/knowledge-distillation/lab.json`. Expect similar held-out perplexity (`~1.70–1.76`) with stronger greedy GSM8K exact match from KD (`34.4%` vs. `28.1%` on our reference RTX A2000 runs) because soft teacher probabilities penalize plausible-but-wrong arithmetic steps less harshly than one-hot targets.
-   </details>
+    Command from repo root: `python3 scripts/compare_results.py ~/model-protocols-data/results/lora-finetuning/lab.json ~/model-protocols-data/results/knowledge-distillation/lab.json`. Expect similar held-out perplexity (`~1.70–1.76`) with stronger greedy GSM8K exact match from KD (`34.4%` vs. `28.1%` on our reference RTX A2000 runs) because soft teacher probabilities penalize plausible-but-wrong arithmetic steps less harshly than one-hot targets.
+
+    </details>
 
 2. **Temperature sweep ($T \in \{1.0, 2.0, 4.0\}$):** Sweep `kd_temperature` in `configs/lab.yaml` and check how softer teacher distributions affect held-out GSM8K perplexity and exact match.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   At $T=1.0$, the teacher's distribution is sharp and behaves almost like hard labels; at $T=2.0$, top-64 runner-up probabilities carry rich dark knowledge; at $T \ge 4.0$, probabilities flatten too uniformly and hard-token accuracy begins to soften.
-   </details>
+    At $T=1.0$, the teacher's distribution is sharp and behaves almost like hard labels; at $T=2.0$, top-64 runner-up probabilities carry rich dark knowledge; at $T \ge 4.0$, probabilities flatten too uniformly and hard-token accuracy begins to soften.
+
+    </details>
 
 3. **Top-$K$ truncation sensitivity:** Vary `top_k_logits` across `{8, 64, 256}` in `configs/lab.yaml` and compare `teacher_topk_cache_mb` against `adapted_perplexity`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Cache size scales linearly with $K$ (`~3 MB` at $K=8$, `~24.5 MB` at $K=64$, `~98 MB` at $K=256$), while `adapted_perplexity` typically saturates by $K=64$ because >99% of probability mass in `Qwen2.5-1.5B` sits inside the top 64 tokens.
-   </details>
+    Cache size scales linearly with $K$ (`~3 MB` at $K=8$, `~24.5 MB` at $K=64$, `~98 MB` at $K=256$), while `adapted_perplexity` typically saturates by $K=64$ because >99% of probability mass in `Qwen2.5-1.5B` sits inside the top 64 tokens.
+
+    </details>

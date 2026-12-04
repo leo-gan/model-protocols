@@ -187,8 +187,8 @@ def _render_scatter_svg(
     log_x: bool = False,
     base_ppl: float | None = None,
 ) -> str:
-    w, h = 760, 390
-    ml, mr, mt, mb = 68, 28, 62, 58
+    w, h = 760, 420
+    ml, mr, mt, mb = 68, 28, 86, 56
     pw, ph = w - ml - mr, h - mt - mb
 
     def sx(val: float) -> float:
@@ -247,18 +247,18 @@ def _render_scatter_svg(
             f"Base Qwen2.5-0.5B PPL ({base_ppl:.2f})</text>"
         )
 
-    # Legend (top right)
+    # Legend on its own dedicated row below subtitle (zero title overlap or edge clipping)
     legend_items = [
         ("#0d9488", "Adaptation"),
         ("#6366f1", "Distillation / Merging"),
         ("#d97706", "Compression"),
         ("#64748b", "Baseline"),
     ]
-    lx = ml + pw - 365
+    lx = float(ml) + 4
     for color, name in legend_items:
-        elems.append(f'  <circle cx="{lx}" cy="22" r="4.5" fill="{color}"/>')
-        elems.append(f'  <text x="{lx + 9}" y="26" class="legend">{name}</text>')
-        lx += len(name) * 6.5 + 24
+        elems.append(f'  <circle cx="{lx:.1f}" cy="64" r="4.5" fill="{color}"/>')
+        elems.append(f'  <text x="{lx + 9:.1f}" y="68" class="legend">{name}</text>')
+        lx += len(name) * 6.8 + 34
 
     # Data points
     for pt in points:
@@ -294,7 +294,7 @@ def render_pareto_svgs(records: dict[str, dict[str, Any]]) -> dict[str, str]:
         "evaluation-harness": (10, -8, "start"),
         "lora-finetuning": (10, 15, "start"),
         "qlora-finetuning": (-10, -8, "end"),
-        "knowledge-distillation": (10, -8, "start"),
+        "knowledge-distillation": (10, 16, "start"),
         "full-finetuning": (-10, -10, "end"),
         "post-training-quantization": (-10, -8, "end"),
         "weight-pruning": (-10, 4, "end"),

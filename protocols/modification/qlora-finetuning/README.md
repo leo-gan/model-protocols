@@ -103,24 +103,27 @@ Compare QLoRA directly against `bf16` LoRA and Full SFT on the identical `lab` o
 
 1. **Three-way modification frontier (Full SFT vs. LoRA vs. QLoRA):** Run `scripts/compare_results.py` across `full-finetuning/lab.json`, `lora-finetuning/lab.json`, and `qlora-finetuning/lab.json` to plot `train_peak_vram_mb` vs. `adapted_eval_loss` and `train_wall_seconds`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Expect QLoRA to record the lowest `eval_peak_vram_mb` (`~1.7 GB` vs. `~2.3 GB` for `bf16` LoRA) and comparable `adapted_perplexity` (`1.74` vs. `1.70`), while running ~1.7× slower per step than `bf16` LoRA due to on-the-fly 4-bit dequantization. On 7B+ models, the VRAM advantage becomes dramatic (4 GB vs. 14 GB base weights).
-   </details>
+    Expect QLoRA to record the lowest `eval_peak_vram_mb` (`~1.7 GB` vs. `~2.3 GB` for `bf16` LoRA) and comparable `adapted_perplexity` (`1.74` vs. `1.70`), while running ~1.7× slower per step than `bf16` LoRA due to on-the-fly 4-bit dequantization. On 7B+ models, the VRAM advantage becomes dramatic (4 GB vs. 14 GB base weights).
+
+    </details>
 
 2. **NF4 vs. FP4 ablation:** Change `bnb_4bit_quant_type: fp4` and `bnb_4bit_use_double_quant: false` in `configs/lab.yaml` and compare `train_peak_vram_mb` and `adapted_perplexity`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Disabling double quantization increases base weight VRAM by ~`20–25 MB` on `0.5B` (~`0.37 bits/param`), and `fp4` typically shows slightly higher base NF4 perplexity (`+0.03..0.08`) than `nf4` before adaptation closes most of the gap.
-   </details>
+    Disabling double quantization increases base weight VRAM by ~`20–25 MB` on `0.5B` (~`0.37 bits/param`), and `fp4` typically shows slightly higher base NF4 perplexity (`+0.03..0.08`) than `nf4` before adaptation closes most of the gap.
+
+    </details>
 
 3. **Inspect NF4 codebook optimality:** In `mechanism.py`, replace Gaussian weights `torch.randn(...)` with uniform weights `torch.rand(...) * 2 - 1` and verify that uniform INT4 now beats NF4 — illustrating why NF4's advantage relies on pretrained weights being approximately normal.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Because NF4 packs denser bins near zero and sparser bins near $\pm 1$, uniform weights suffer larger quantization error in the tails — flipping the error ratio so `uniform_int4` achieves ~1.5–2× *lower* MSE than `NF4`.
-   </details>
+    Because NF4 packs denser bins near zero and sparser bins near $\pm 1$, uniform weights suffer larger quantization error in the tails — flipping the error ratio so `uniform_int4` achieves ~1.5–2× *lower* MSE than `NF4`.
+
+    </details>
