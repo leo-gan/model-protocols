@@ -1,0 +1,24 @@
+tier: lab
+seed: 42
+device: auto
+
+model_id: Qwen/Qwen2.5-0.5B
+model_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_license: Apache-2.0
+
+dataset_id: openai/gsm8k
+dataset_revision: 740312add88f781978c0658806c59bc2815b9866
+dataset_license: MIT
+
+train_samples: 512
+eval_samples: 128
+eval_gen_samples: 32
+max_seq_len: 384
+max_new_tokens: 192
+
+epochs: 2
+batch_size: 1
+grad_accum_steps: 16
+lr: 0.001
+weight_decay: 0.01
+gradient_checkpointing: true
