@@ -1,0 +1,13 @@
+[project]
+name = "protocol-full-finetuning"
+version = "0.1.0"
+description = "Protocol 5: Full Fine-Tuning / SFT (Modification) - all-parameter mixed-precision SFT with Adafactor on Qwen2.5-0.5B"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.26.0",
+    "pyyaml>=6.0.2",
+    "safetensors>=0.4.5",
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+]
