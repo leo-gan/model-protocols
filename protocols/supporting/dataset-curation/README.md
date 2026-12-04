@@ -28,12 +28,12 @@ $$\Pr\!\left[M_i(d_1) = M_i(d_2)\right] = \frac{|S(d_1) \cap S(d_2)|}{|S(d_1) \c
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (GSM8K train + test)"]
-    B --> C["run.py (Quality -> Exact Dedup -> Decontam -> MinHashLSH)"]
+    B --> C["run.py (Quality, Exact Dedup, Decontam, MinHashLSH)"]
     C --> D["curated.jsonl + curation_report.json"]
-    D --> E["evaluate.py (Invariant Audit + Planted-Needle Stress Test)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/dataset-curation)"]
+    D --> E["evaluate.py (Invariant Audit + Planted-Needle Test)"]
+    E --> F["JSON Manifest (results/dataset-curation)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

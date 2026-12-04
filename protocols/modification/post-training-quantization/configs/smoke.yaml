@@ -13,7 +13,7 @@ dataset_license: MIT
 quant_method: int8_weight_only
 group_size: 128
 
-eval_samples: 8
+eval_samples: 4
 max_seq_len: 128
 batch_size: 2
-bench_gen_tokens: 24
+bench_gen_tokens: 8

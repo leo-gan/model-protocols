@@ -17,12 +17,12 @@ Concise mathematical formulation of the core objective, parameter update, or tra
 
 ## 3. Workflow
 ```mermaid
-flowchart LR
-    A["prepare.py (online)"] --> B["Shared Cache (MODEL_PROTOCOLS_HOME/cache)"]
+flowchart TD
+    A["prepare.py (online)"] --> B["Shared Cache (cache/)"]
     B --> C["run.py (offline)"]
-    C --> D["Artifacts (MODEL_PROTOCOLS_HOME/artifacts)"]
+    C --> D["Artifacts (artifacts/<protocol>)"]
     D --> E["evaluate.py (offline)"]
-    E --> F["Manifest (MODEL_PROTOCOLS_HOME/results)"]
+    E --> F["JSON Manifest (results/<protocol>)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

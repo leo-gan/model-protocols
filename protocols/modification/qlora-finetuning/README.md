@@ -36,12 +36,12 @@ Gradients flow only through $(A, B)$ — the 4-bit NF4 base weights remain stric
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + GSM8K)"]
     B --> C["run.py (offline 4-bit NF4 + PEFT QLoRA)"]
-    C --> D["Adapter (MODEL_PROTOCOLS_HOME/artifacts/qlora-finetuning)"]
+    C --> D["Adapter (artifacts/qlora-finetuning)"]
     D --> E["evaluate.py (offline NF4 Base vs. QLoRA)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/qlora-finetuning)"]
+    E --> F["JSON Manifest (results/qlora-finetuning)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

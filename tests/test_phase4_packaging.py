@@ -14,6 +14,7 @@ if str(REPO_ROOT / "scripts") not in sys.path:
 
 import audit_assets
 import generate_comparison_matrix
+import plan_ci_smoke
 import prepare_mkdocs
 
 
@@ -50,6 +51,48 @@ class TestPhase4Packaging(unittest.TestCase):
             # Critical guardrail: never leak docs/internal/ into staged site docs
             for rel in rel_paths:
                 self.assertNotIn("internal", rel.lower(), f"Internal file leaked into MkDocs staging: {rel}")
+
+    def test_mermaid_workflows_use_vertical_readable_layout(self) -> None:
+        for readme in sorted((REPO_ROOT / "protocols").glob("*/*/README.md")):
+            text = readme.read_text(encoding="utf-8")
+            self.assertIn("flowchart TD", text, f"{readme} should use vertical flowchart TD for readable text")
+            self.assertNotIn("flowchart LR", text, f"{readme} still uses cramped horizontal flowchart LR")
+
+    def test_plan_ci_smoke_selective_and_sharded(self) -> None:
+        all_protos = plan_ci_smoke.discover_protocols(REPO_ROOT)
+        self.assertEqual(len(all_protos), 12)
+
+        # Docs-only PR skips smoke shards completely
+        selected, _ = plan_ci_smoke.select_protocols(
+            "pull_request",
+            ["README.md", "mkdocs.yml", "protocols/creation/supervised-training/README.md"],
+            all_protos,
+        )
+        self.assertEqual(selected, [])
+        self.assertEqual(plan_ci_smoke.pack_shards(selected, max_shards=4), [])
+
+        # Single-protocol code change runs only that protocol
+        selected, _ = plan_ci_smoke.select_protocols(
+            "pull_request",
+            ["protocols/modification/weight-pruning/configs/smoke.yaml"],
+            all_protos,
+        )
+        self.assertEqual(selected, ["protocols/modification/weight-pruning"])
+        shards = plan_ci_smoke.pack_shards(selected, max_shards=4)
+        self.assertEqual(len(shards), 1)
+        self.assertEqual(shards[0]["protocols"], "protocols/modification/weight-pruning")
+
+        # Shared/CI change triggers full 12-protocol 4-shard parallel run
+        selected, _ = plan_ci_smoke.select_protocols(
+            "pull_request",
+            ["shared/paths.py"],
+            all_protos,
+        )
+        self.assertEqual(len(selected), 12)
+        shards = plan_ci_smoke.pack_shards(selected, max_shards=4)
+        self.assertEqual(len(shards), 4)
+        flattened = sorted(p for s in shards for p in str(s["protocols"]).split())
+        self.assertEqual(flattened, all_protos)
 
     def test_audit_assets_discovers_pinned_permissive_assets(self) -> None:
         assets = audit_assets.collect_pinned_assets(REPO_ROOT)

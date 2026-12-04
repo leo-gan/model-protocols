@@ -38,12 +38,12 @@ $$\theta_{\text{merged}} = \theta_0 + \lambda \cdot \frac{\sum_{i \in \mathcal{A
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Base + Parent A + Parent B + GSM8K)"]
     B --> C["run.py (Tensor-by-Tensor SLERP / TIES / DARE-TIES)"]
-    C --> D["Merged Checkpoint (model.safetensors + merge_summary.json)"]
-    D --> E["evaluate.py (Offline Parent A vs Parent B vs Merged GSM8K NLL)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/model-merging)"]
+    C --> D["Merged Checkpoint (model.safetensors + summary)"]
+    D --> E["evaluate.py (Parent A vs. Parent B vs. Merged NLL)"]
+    E --> F["JSON Manifest (results/model-merging)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

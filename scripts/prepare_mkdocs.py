@@ -25,6 +25,19 @@ MATHJAX_CONFIG = """window.MathJax = {
 };
 """
 
+EXTRA_CSS = """.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.25rem 0;
+  overflow-x: auto;
+}
+
+.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+"""
+
 
 def _rewrite_index_links(text: str) -> str:
     """Convert root README relative links (docs/foo.md -> foo.md) for MkDocs docs_dir root."""
@@ -70,11 +83,16 @@ def stage_docs(repo_root: Path = REPO_ROOT, stage_dir: Path = DEFAULT_STAGE_DIR)
             shutil.copy2(prod_md, prod_dst)
             staged.append(prod_dst)
 
-    # 4. MathJax helper script for KaTeX/LaTeX equations
+    # 4. MathJax helper script and Mermaid layout CSS
     js_path = stage_dir / "javascripts" / "mathjax.js"
     js_path.parent.mkdir(parents=True, exist_ok=True)
     js_path.write_text(MATHJAX_CONFIG, encoding="utf-8")
     staged.append(js_path)
+
+    css_path = stage_dir / "stylesheets" / "extra.css"
+    css_path.parent.mkdir(parents=True, exist_ok=True)
+    css_path.write_text(EXTRA_CSS, encoding="utf-8")
+    staged.append(css_path)
 
     return staged
 

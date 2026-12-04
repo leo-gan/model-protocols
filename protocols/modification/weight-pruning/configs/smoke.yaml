@@ -12,8 +12,8 @@ dataset_license: MIT
 
 pruning_mode: wanda_unstructured
 sparsity_ratio: 0.20
-calib_samples: 4
-eval_samples: 8
+calib_samples: 2
+eval_samples: 4
 max_seq_len: 128
 batch_size: 2
-bench_gen_tokens: 16
+bench_gen_tokens: 8

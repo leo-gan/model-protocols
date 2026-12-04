@@ -30,12 +30,12 @@ Keeping the top $(1 - \rho)m$ neurons and slicing rows of `gate_proj`/`up_proj` 
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + GSM8K)"]
     B --> C["run.py (offline calibration hooks + pruning)"]
-    C --> D["Pruned Model (MODEL_PROTOCOLS_HOME/artifacts/weight-pruning)"]
+    C --> D["Pruned Model (artifacts/weight-pruning)"]
     D --> E["evaluate.py (offline Base vs. Pruned)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/weight-pruning)"]
+    E --> F["JSON Manifest (results/weight-pruning)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

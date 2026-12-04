@@ -35,12 +35,12 @@ This cuts optimizer state memory by >98% while retaining `fp32` weight accumulat
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + GSM8K)"]
     B --> C["run.py (offline fp32+bf16 Adafactor SFT)"]
-    C --> D["Full Checkpoint (MODEL_PROTOCOLS_HOME/artifacts/full-finetuning)"]
+    C --> D["Full Checkpoint (artifacts/full-finetuning)"]
     D --> E["evaluate.py (offline Base vs. Full-SFT)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/full-finetuning)"]
+    E --> F["JSON Manifest (results/full-finetuning)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

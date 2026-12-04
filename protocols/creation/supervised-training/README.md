@@ -38,12 +38,12 @@ where $\eta_t$ follows a cosine annealing schedule from `lr` down to $0$ over `e
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
-    A["prepare.py (online)"] --> B["Shared Cache (MODEL_PROTOCOLS_HOME/cache)"]
+flowchart TD
+    A["prepare.py (online) — Fashion-MNIST"] --> B["Shared Cache (cache/)"]
     B --> C["run.py (offline FashionCNN)"]
-    C --> D["Checkpoint (MODEL_PROTOCOLS_HOME/artifacts/supervised-training)"]
-    D --> E["evaluate.py (offline)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/supervised-training)"]
+    C --> D["Checkpoint (artifacts/supervised-training)"]
+    D --> E["evaluate.py (offline test accuracy & F1)"]
+    E --> F["JSON Manifest (results/supervised-training)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)
