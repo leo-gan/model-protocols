@@ -22,23 +22,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Set up uv
+      - name: Set up uv and Python 3.12
         uses: astral-sh/setup-uv@v5
         with:
+          python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: "docs/uv.lock"
 
-      - name: Install PyYAML
-        run: python -m pip install --quiet pyyaml
-
       - name: Run static and policy guardrails
         run: |
-          python - <<'EOF'
+          uv run --with pyyaml python - <<'EOF'
           import py_compile
           import re
           import subprocess
@@ -138,30 +131,51 @@ jobs:
           print(f"Guardrails PASSED across {len(proto_dirs)} protocols and {len(tracked)} tracked files.")
           EOF
 
-      - name: Run shared layer and CLI unit tests
-        run: python -m unittest discover -s tests -v
-
-      - name: Verify comparison matrix, asset config audit, and strict MkDocs build
+      - name: Run unit tests, matrix check, asset audit, and strict MkDocs build
         run: |
-          python scripts/generate_comparison_matrix.py --check
-          python scripts/audit_assets.py --offline
-          python scripts/prepare_mkdocs.py
+          uv run --with pyyaml python -m unittest discover -s tests -v
+          uv run python scripts/generate_comparison_matrix.py --check
+          uv run --with pyyaml python scripts/audit_assets.py --offline
+          uv run python scripts/prepare_mkdocs.py
           NO_MKDOCS_2_WARNING=1 uv run --project docs --frozen mkdocs build --strict
 
-  smoke-tests:
-    name: smoke-tests
+  plan-smoke-tests:
+    name: plan-smoke-tests
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 5
+    outputs:
+      has_protocols: ${{ steps.plan.outputs.has_protocols }}
+      reason: ${{ steps.plan.outputs.reason }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Plan selective / parallel smoke-test shards
+        id: plan
+        run: |
+          python3 scripts/plan_ci_smoke.py \
+            --event "${{ github.event_name }}" \
+            --base-sha "${{ github.event.pull_request.base.sha }}" \
+            --head-sha "HEAD" \
+            --max-shards 4 \
+            --github-output "$GITHUB_OUTPUT"
+
+  smoke-shard:
+    name: smoke-shard-${{ matrix.shard.id }}
+    needs: plan-smoke-tests
+    if: needs.plan-smoke-tests.outputs.has_protocols == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan-smoke-tests.outputs.matrix) }}
     env:
       MODEL_PROTOCOLS_HOME: /tmp/model-protocols-data
       UV_LINK_MODE: hardlink
     steps:
       - uses: actions/checkout@v4
-
-      - name: Free runner disk space for PyTorch wheels
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          df -h /
 
       - name: Set up uv and Python 3.12
         uses: astral-sh/setup-uv@v5
@@ -175,6 +189,29 @@ jobs:
         with:
           path: /tmp/model-protocols-data/cache
           key: hf-smoke-assets-${{ hashFiles('protocols/*/*/configs/smoke.yaml') }}
+          restore-keys: |
+            hf-smoke-assets-
 
-      - name: Run all protocol smoke tests
-        run: ./scripts/run_smoke_tests.sh
+      - name: Run shard smoke tests (${{ matrix.shard.count }} protocol(s))
+        run: ./scripts/run_smoke_tests.sh ${{ matrix.shard.protocols }}
+
+  smoke-tests:
+    name: smoke-tests
+    needs: [plan-smoke-tests, smoke-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify smoke-test gate
+        run: |
+          echo "Plan result:  ${{ needs.plan-smoke-tests.result }} (${{ needs.plan-smoke-tests.outputs.reason }})"
+          echo "Shard result: ${{ needs.smoke-shard.result }}"
+          if [[ "${{ needs.plan-smoke-tests.result }}" != "success" ]]; then
+            echo "ERROR: plan-smoke-tests failed." >&2
+            exit 1
+          fi
+          if [[ "${{ needs.smoke-shard.result }}" != "success" && "${{ needs.smoke-shard.result }}" != "skipped" ]]; then
+            echo "ERROR: one or more smoke-test shards failed (${{ needs.smoke-shard.result }})." >&2
+            exit 1
+          fi
+          echo "smoke-tests gate PASSED."

@@ -2,6 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 export MODEL_PROTOCOLS_HOME="${MODEL_PROTOCOLS_HOME:-$HOME/model-protocols-data}"
 
 if [[ $# -gt 0 ]]; then

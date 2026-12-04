@@ -27,12 +27,12 @@ $$\mathcal{L}_{\text{KD}} = (1 - \alpha)\,\mathcal{L}_{\text{CE}}(z_S, y) + \alp
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-1.5B + 0.5B + GSM8K)"]
-    B --> C["run.py Stage 1: Extract Top-K Teacher Logits"]
-    C --> D["teacher_topk.pt (~3-6 MB, free teacher VRAM)"]
-    D --> E["run.py Stage 2: Student KL + CE Distillation"]
-    E --> F["evaluate.py (Teacher vs Base Student vs Distilled)"]
+    B --> C["run.py Stage 1 — Extract Top-K Teacher Logits"]
+    C --> D["teacher_topk.pt (~3–6 MB, free teacher VRAM)"]
+    D --> E["run.py Stage 2 — Student KL + CE Distillation"]
+    E --> F["evaluate.py (Teacher vs. Base vs. Distilled)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

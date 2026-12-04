@@ -35,12 +35,12 @@ $$h = W_0 x + \frac{\alpha}{r} B A x = \left( W_0 + \frac{\alpha}{r} B A \right)
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + GSM8K)"]
     B --> C["run.py (offline PEFT LoRA)"]
-    C --> D["Adapter (MODEL_PROTOCOLS_HOME/artifacts/lora-finetuning)"]
+    C --> D["Adapter (artifacts/lora-finetuning)"]
     D --> E["evaluate.py (offline Base vs. Adapted)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/lora-finetuning)"]
+    E --> F["JSON Manifest (results/lora-finetuning)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

@@ -32,12 +32,12 @@ $$s = \frac{\max |w|}{q_{\max}}, \qquad w_q = \operatorname{clamp}\!\left(\opera
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + GSM8K)"]
     B --> C["run.py (offline PTQ via torchao)"]
-    C --> D["Quantized Artifact (MODEL_PROTOCOLS_HOME/artifacts/post-training-quantization)"]
+    C --> D["Quantized Artifact (artifacts/post-training-quantization)"]
     D --> E["evaluate.py (offline Base vs. Quantized)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/post-training-quantization)"]
+    E --> F["JSON Manifest (results/post-training-quantization)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

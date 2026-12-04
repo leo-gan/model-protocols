@@ -33,12 +33,12 @@ $$\text{BPB} = \frac{\sum_{t} -\ln P_\theta(x_t \mid x_{<t})}{N_{\text{bytes}} \
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Intel/orca_dpo_pairs)"]
-    B --> C["run.py (Train Byte-Level BPE -> Pack Tokens -> Train MiniCausalLM)"]
+    B --> C["run.py (Train BPE, Pack Tokens, Train MiniCausalLM)"]
     C --> D["model.safetensors + tokenizer.json + model_config.json"]
-    D --> E["evaluate.py (Held-Out Val Loss, PPL, BPB, Greedy Sample)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/causal-lm-pretraining)"]
+    D --> E["evaluate.py (Val Loss, PPL, BPB, Greedy Sample)"]
+    E --> F["JSON Manifest (results/causal-lm-pretraining)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

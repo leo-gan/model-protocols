@@ -30,12 +30,12 @@ $$\text{CI}_{95\%} = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1-
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + GSM8K)"]
     B --> C["run.py (offline deterministic eval)"]
     C --> D["predictions.jsonl + eval_summary.json"]
     D --> E["evaluate.py (audit + error breakdown)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/evaluation-harness)"]
+    E --> F["JSON Manifest (results/evaluation-harness)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)

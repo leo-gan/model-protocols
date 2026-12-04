@@ -34,12 +34,12 @@ $$\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \si
 ## 3. Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["prepare.py (online)"] --> B["Shared Cache (Qwen2.5-0.5B + orca_dpo_pairs)"]
     B --> C["run.py (offline LoRA-shared-ref DPO)"]
-    C --> D["DPO Adapter (MODEL_PROTOCOLS_HOME/artifacts/dpo-alignment)"]
+    C --> D["DPO Adapter (artifacts/dpo-alignment)"]
     D --> E["evaluate.py (offline reward accuracy & margin)"]
-    E --> F["JSON Manifest (MODEL_PROTOCOLS_HOME/results/dpo-alignment)"]
+    E --> F["JSON Manifest (results/dpo-alignment)"]
 ```
 
 ## 4. Glass-Box Walkthrough (`mechanism.py`)
