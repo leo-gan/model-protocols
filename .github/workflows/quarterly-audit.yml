@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Audit pinned Hugging Face revisions and permissive licenses
-        run: uv run --with pyyaml python scripts/audit_assets.py
+      - name: Audit pinned Hugging Face revisions, licenses, and reading-guide links
+        run: uv run --with pyyaml python scripts/audit_assets.py --check-links
 
       - name: Verify all uv.lock files match pyproject.toml
         run: |

@@ -43,6 +43,7 @@ class TestPhase4Packaging(unittest.TestCase):
             self.assertIn("index.md", rel_paths)
             self.assertIn("learning-path.md", rel_paths)
             self.assertIn("capstone-pipeline.md", rel_paths)
+            self.assertIn("reading-guide.md", rel_paths)
             self.assertIn("comparison-matrix.md", rel_paths)
             self.assertIn("assets/pareto-vram.svg", rel_paths)
             self.assertIn("assets/pareto-artifact.svg", rel_paths)
