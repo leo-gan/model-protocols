@@ -27,6 +27,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "docs/uv.lock"
+
       - name: Install PyYAML
         run: python -m pip install --quiet pyyaml
 
@@ -111,7 +117,13 @@ jobs:
               # Validate YAML configs (pinned SHAs + permissive licenses)
               for cfg_path in sorted((proto / "configs").glob("*.yaml")):
                   cfg = yaml.safe_load(cfg_path.read_text())
-                  for rev_key in ("model_revision", "dataset_revision"):
+                  for rev_key in (
+                      "model_revision",
+                      "model_a_revision",
+                      "model_b_revision",
+                      "teacher_model_revision",
+                      "dataset_revision",
+                  ):
                       if rev_key in cfg and not sha_re.match(str(cfg[rev_key])):
                           errors.append(f"{cfg_path}: {rev_key} must be a pinned 40-char commit SHA")
                   for lic_key in ("model_license", "dataset_license"):
@@ -128,6 +140,13 @@ jobs:
 
       - name: Run shared layer and CLI unit tests
         run: python -m unittest discover -s tests -v
+
+      - name: Verify comparison matrix, asset config audit, and strict MkDocs build
+        run: |
+          python scripts/generate_comparison_matrix.py --check
+          python scripts/audit_assets.py --offline
+          python scripts/prepare_mkdocs.py
+          NO_MKDOCS_2_WARNING=1 uv run --project docs --frozen mkdocs build --strict
 
   smoke-tests:
     name: smoke-tests

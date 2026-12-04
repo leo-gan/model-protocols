@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-04T02:28:56.629627+00:00",
+  "git_commit": "f273d2b",
+  "python_version": "3.12.11",
+  "protocol": "evaluation-harness",
+  "category": "supporting",
+  "tier": "benchmark",
+  "target": "base",
+  "seed": 42,
+  "device": "cuda",
+  "gpu_name": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "dtype": "torch.bfloat16",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "model_license": "Apache-2.0",
+  "dataset_id": "openai/gsm8k",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "dataset_license": "MIT",
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.26.0",
+    "peft": "0.22.0",
+    "datasets": "5.2.0"
+  },
+  "eval_wall_seconds": 261.124,
+  "eval_peak_vram_mb": 3595.23,
+  "metrics": {
+    "eval_samples": 256,
+    "eval_gen_samples": 100,
+    "supervised_tokens": 32202,
+    "base_eval_loss": 0.772391,
+    "base_perplexity": 2.1649,
+    "exact_match": 0.3,
+    "exact_match_ci95_low": 0.2189,
+    "exact_match_ci95_high": 0.3958,
+    "hash_format_rate": 0.03,
+    "wrong_number_count": 70,
+    "no_number_count": 0,
+    "latency_p50_ms": 3068.01,
+    "latency_p95_ms": 3695.03,
+    "decode_tokens_per_sec": 77.02
+  }
+}

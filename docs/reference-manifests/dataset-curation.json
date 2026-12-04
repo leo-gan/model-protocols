@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-12-04T03:46:07.467397+00:00",
+  "git_commit": "b124747",
+  "python_version": "3.12.11",
+  "protocol": "dataset-curation",
+  "category": "supporting",
+  "tier": "benchmark",
+  "seed": 42,
+  "device": "cpu",
+  "dataset_id": "openai/gsm8k",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "dataset_license": "MIT",
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "datasets": "5.2.0"
+  },
+  "artifact_size_mb": 3.923,
+  "train_wall_seconds": 2.167,
+  "eval_wall_seconds": 0.236,
+  "metrics": {
+    "input_rows": 7473,
+    "kept_rows": 7378,
+    "retention_pct": 98.73,
+    "dropped_quality_length": 0,
+    "dropped_quality_format": 0,
+    "dropped_quality_repetition": 0,
+    "dropped_exact_dup": 0,
+    "dropped_near_dup": 1,
+    "dropped_contaminated": 94,
+    "mean_chars_per_example": 522.0,
+    "post_audit_violations": 0,
+    "planted_needle_catch_rate": 1.0
+  }
+}

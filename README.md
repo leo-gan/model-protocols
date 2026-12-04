@@ -83,8 +83,16 @@ python3 scripts/compare_results.py \
   ~/model-protocols-data/results/post-training-quantization/benchmark.json
 ```
 
-## Reference Docs
+## Reference Docs & Course Site
 
+- [Cross-Protocol Comparison Matrix](docs/comparison-matrix.md) (generated from verified 8GB GPU manifests in `docs/reference-manifests/`)
 - [Reference Environment](docs/reference-environment.md)
 - [Pinned Assets & Model Lineage](docs/assets-and-lineage.md)
 - [Standard Protocol README Template](docs/protocol-template.md)
+
+Build or preview the full **MkDocs Material** course site locally:
+
+```bash
+python3 scripts/prepare_mkdocs.py
+uv run --project docs --frozen mkdocs serve
+```

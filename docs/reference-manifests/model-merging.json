@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-12-04T04:16:12.559942+00:00",
+  "git_commit": "8c27871",
+  "python_version": "3.12.11",
+  "protocol": "model-merging",
+  "category": "modification",
+  "tier": "benchmark",
+  "seed": 42,
+  "device": "cuda",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "model_license": "Apache-2.0",
+  "dataset_id": "openai/gsm8k",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "dataset_license": "MIT",
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.26.0",
+    "safetensors": "0.8.0",
+    "datasets": "5.2.0"
+  },
+  "artifact_size_mb": 942.324,
+  "train_wall_seconds": 16.755,
+  "eval_wall_seconds": 25.985,
+  "metrics": {
+    "merge_method": "dare_ties",
+    "eval_samples": 256,
+    "parent_a_loss": 0.9328,
+    "parent_a_perplexity": 2.5417,
+    "parent_b_loss": 0.9111,
+    "parent_b_perplexity": 2.4871,
+    "merged_loss": 0.8773,
+    "merged_perplexity": 2.4045,
+    "delta_ppl_vs_best_parent": -0.0826,
+    "delta_ppl_vs_mean_parent": -0.1099,
+    "mean_parent_cosine": 0.997166,
+    "mean_sign_conflict_rate": 0.5336,
+    "peak_vram_mb": 3623.0
+  }
+}

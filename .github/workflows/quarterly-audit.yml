@@ -1,0 +1,34 @@
+name: Quarterly Dependency & Asset Audit
+
+on:
+  schedule:
+    # 06:00 UTC on the 1st of January, April, July, and October
+    - cron: "0 6 1 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: hf-and-lockfile-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit pinned Hugging Face revisions and permissive licenses
+        run: uv run --with pyyaml python scripts/audit_assets.py
+
+      - name: Verify all uv.lock files match pyproject.toml
+        run: |
+          for lock in protocols/*/*/uv.lock docs/uv.lock; do
+            dir="$(dirname "$lock")"
+            echo "Checking lockfile: $dir"
+            (cd "$dir" && uv lock --check)
+          done

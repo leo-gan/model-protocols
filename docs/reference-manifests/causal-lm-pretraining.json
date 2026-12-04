@@ -1,0 +1,38 @@
+{
+  "timestamp_utc": "2026-12-04T03:58:46.697531+00:00",
+  "git_commit": "9a753e7",
+  "python_version": "3.12.11",
+  "protocol": "causal-lm-pretraining",
+  "category": "creation",
+  "tier": "benchmark",
+  "seed": 42,
+  "device": "cuda",
+  "model_id": "mini-causal-lm-27.8M",
+  "model_revision": "from-scratch",
+  "model_license": "Apache-2.0",
+  "dataset_id": "Intel/orca_dpo_pairs",
+  "dataset_revision": "624952e3f420ae18d88b31977ee2ea436c833abb",
+  "dataset_license": "Apache-2.0",
+  "library_versions": {
+    "torch": "2.15.0+cu132",
+    "tokenizers": "0.23.3",
+    "safetensors": "0.8.0"
+  },
+  "artifact_size_mb": 106.039,
+  "train_wall_seconds": 201.891,
+  "eval_wall_seconds": 2.657,
+  "metrics": {
+    "total_params": 27795968,
+    "vocab_size": 4096,
+    "tokens_seen": 6553600,
+    "init_train_loss": 8.4118,
+    "final_train_loss": 3.6843,
+    "val_loss": 3.9387,
+    "val_perplexity": 51.3535,
+    "val_bits_per_byte": 1.6524,
+    "random_baseline_bpb": 3.4895,
+    "train_tokens_per_sec": 32461.1,
+    "train_peak_vram_mb": 1672.3,
+    "eval_peak_vram_mb": 332.9
+  }
+}
