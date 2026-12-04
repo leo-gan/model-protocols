@@ -1,0 +1,67 @@
+# Model Protocols
+
+A code-first, locally reproducible engineering course covering model creation, post-training adaptation, and model transformation protocols.
+
+Every protocol is self-contained, uses isolated `uv` dependencies, runs offline after a single pinned asset download, and pairs a minimal pure-PyTorch "glass-box" implementation (`mechanism.py`) with an idiomatic library implementation (`run.py`).
+
+## Core Principles
+
+- **Dual-track pedagogy:** Read the math directly in `mechanism.py` (50–100 lines of pure PyTorch), then run the idiomatic workflow in `run.py`.
+- **Unified model lineage:** All LLM modification protocols reuse pinned Apache-2.0 `Qwen/Qwen2.5` checkpoints on the same MIT-licensed benchmark dataset (`openai/gsm8k`) for apples-to-apples comparisons.
+- **8GB VRAM baseline:** Every `lab` and `benchmark` run is calibrated for an 8GB GPU; every `smoke` run completes in under 2 minutes on CPU or GPU.
+- **Strict isolation & clean Git:** Each protocol manages its own `pyproject.toml` and `uv.lock`. All downloaded weights, datasets, checkpoints, and run manifests live outside the repository under `MODEL_PROTOCOLS_HOME` (default: `~/model-protocols-data`).
+- **Offline execution:** `prepare.py` fetches pinned revisions into the shared cache; `run.py` and `evaluate.py` run strictly offline (`HF_HUB_OFFLINE=1`).
+
+## Quickstart
+
+1. Install [`uv`](https://docs.astral.sh/uv/) and verify Python 3.12 is available (see [Reference Environment](docs/reference-environment.md)).
+2. Optionally set an external data directory (defaults to `~/model-protocols-data`):
+
+   ```bash
+   export MODEL_PROTOCOLS_HOME="$HOME/model-protocols-data"
+   ```
+
+3. Enter any protocol directory and run the glass-box mechanism followed by the `smoke` tier:
+
+   ```bash
+   cd protocols/creation/supervised-training
+   uv run python mechanism.py
+   uv run python prepare.py --config configs/smoke.yaml
+   HF_HUB_OFFLINE=1 uv run python run.py --config configs/smoke.yaml
+   HF_HUB_OFFLINE=1 uv run python evaluate.py --config configs/smoke.yaml
+   ```
+
+## Execution Tiers
+
+| Tier | Runtime Budget | Hardware Target | Purpose | Persisted Locally? |
+| --- | --- | --- | --- | --- |
+| **Smoke** | < 2 min | CPU or 8GB GPU | Verify pipeline, tensor shapes, and loss movement (CI) | No (overwritable scratch) |
+| **Lab** | 5–10 min | 8GB GPU | Primary learning run with visible metric change | Optional |
+| **Benchmark** | 20–30 min | 8GB GPU | Reproducible run on shared lineage for cross-protocol comparison | Yes (artifact + JSON manifest) |
+| **Production Ref** | Documented only | Multi-GPU / Cloud | Real-world hyperparameters, memory math, and scaling notes | No |
+
+## Data Directory Convention (`MODEL_PROTOCOLS_HOME`)
+
+Git stores only code, configs, lockfiles, tests, and documentation. External data lives under `${MODEL_PROTOCOLS_HOME:-$HOME/model-protocols-data}`:
+
+```text
+~/model-protocols-data/
+├── cache/       # Shared Hugging Face models and datasets (downloaded once)
+├── artifacts/   # Trained checkpoints, LoRA adapters, quantized weights
+└── results/     # Flat JSON run manifests (metrics, VRAM, runtime, versions)
+```
+
+## Curriculum Index
+
+### Creation
+- [Supervised Training](protocols/creation/supervised-training/README.md) — Raw PyTorch loop vs. structured CNN training on Fashion-MNIST
+
+### Modification
+- [LoRA Fine-Tuning](protocols/modification/lora-finetuning/README.md) — Pure-PyTorch `LoRALinear` vs. PEFT adaptation on `Qwen2.5-0.5B`
+- [Post-Training Quantization](protocols/modification/post-training-quantization/README.md) — Pure-PyTorch absmax INT8/INT4 vs. library PTQ on `Qwen2.5-0.5B`
+
+## Reference Docs
+
+- [Reference Environment](docs/reference-environment.md)
+- [Pinned Assets & Model Lineage](docs/assets-and-lineage.md)
+- [Standard Protocol README Template](docs/protocol-template.md)

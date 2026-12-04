@@ -1,0 +1,35 @@
+# Python bytecode and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments (created locally by uv)
+.venv/
+venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Model weights, datasets, checkpoints, and run outputs belong in MODEL_PROTOCOLS_HOME
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+*.parquet
+*.arrow
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
