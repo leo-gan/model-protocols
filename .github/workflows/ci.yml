@@ -80,6 +80,14 @@ jobs:
           sha_re = re.compile(r"^[0-9a-f]{40}$")
 
           proto_dirs = sorted(p.parent for p in root.glob("protocols/*/*/pyproject.toml"))
+          # Compile check shared/, scripts/, and tests/ Python files
+          for folder in ("shared", "scripts", "tests"):
+              for py_file in sorted((root / folder).glob("*.py")):
+                  try:
+                      py_compile.compile(str(py_file), doraise=True)
+                  except py_compile.PyCompileError as exc:
+                      errors.append(f"Syntax error in {py_file}: {exc}")
+
           for proto in proto_dirs:
               for req in required_files:
                   if not (proto / req).is_file():
@@ -117,6 +125,9 @@ jobs:
 
           print(f"Guardrails PASSED across {len(proto_dirs)} protocols and {len(tracked)} tracked files.")
           EOF
+
+      - name: Run shared layer and CLI unit tests
+        run: python -m unittest discover -s tests -v
 
   smoke-tests:
     name: smoke-tests

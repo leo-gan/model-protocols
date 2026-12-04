@@ -5,18 +5,19 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import re
-import subprocess
+import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
-_DATA_HOME = Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
-os.environ["HF_HOME"] = str(_DATA_HOME / "cache" / "huggingface")
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["HF_DATASETS_OFFLINE"] = "1"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.manifest import write_manifest
+from shared.paths import artifact_dir as resolve_artifact_dir, configure_offline_hf_env, hf_cache_dir, result_path as resolve_result_path
+
+configure_offline_hf_env()
 
 import datasets
 import peft
@@ -33,18 +34,10 @@ from run import (
     format_prompt,
     load_local_gsm8k,
     make_collate_fn,
-    resolve_data_home,
     resolve_device,
     resolve_dtype,
     seed_everything,
 )
-
-
-def git_commit_sha() -> str:
-    try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-    except Exception:
-        return "unknown"
 
 
 def extract_numeric_answer(text: str) -> str | None:
@@ -114,11 +107,9 @@ def main() -> None:
     device = resolve_device(cfg["device"])
     dtype = resolve_dtype(device)
 
-    data_home = resolve_data_home()
-    hf_cache = data_home / "cache" / "huggingface"
-    artifact_dir = data_home / "artifacts" / "lora-finetuning" / cfg["tier"]
-    result_path = data_home / "results" / "lora-finetuning" / f"{cfg['tier']}.json"
-    result_path.parent.mkdir(parents=True, exist_ok=True)
+    hf_cache = hf_cache_dir()
+    artifact_dir = resolve_artifact_dir("lora-finetuning", cfg["tier"])
+    result_path = resolve_result_path("lora-finetuning", cfg["tier"])
 
     if not (artifact_dir / "adapter_config.json").exists():
         raise FileNotFoundError(f"LoRA adapter not found in {artifact_dir}. Run run.py first.")
@@ -183,10 +174,9 @@ def main() -> None:
         "protocol": "lora-finetuning",
         "category": "modification",
         "tier": cfg["tier"],
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit": git_commit_sha(),
         "seed": int(cfg["seed"]),
         "device": str(device),
+        "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "dtype": str(dtype),
         "model_id": cfg["model_id"],
         "model_revision": cfg["model_revision"],
@@ -226,7 +216,7 @@ def main() -> None:
             "adapted_exact_match": round(adapted_em, 4),
         },
     }
-    result_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_manifest(result_path, manifest, repo_root=REPO_ROOT)
 
     print(
         f"Base:    loss={base_loss:.4f} ppl={base_ppl:.2f} exact_match={base_em:.3f} (n={len(gen_rows)})"

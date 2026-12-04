@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import argparse
-import os
+import sys
 from pathlib import Path
 
 import yaml
 from huggingface_hub import snapshot_download
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-def resolve_data_home() -> Path:
-    return Path(os.environ.get("MODEL_PROTOCOLS_HOME", Path.home() / "model-protocols-data")).expanduser()
+from shared.paths import hf_cache_dir
 
 
 def main() -> None:
@@ -20,8 +22,7 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text())
-    hf_cache = resolve_data_home() / "cache" / "huggingface"
-    hf_cache.mkdir(parents=True, exist_ok=True)
+    hf_cache = hf_cache_dir()
 
     model_dir = Path(
         snapshot_download(

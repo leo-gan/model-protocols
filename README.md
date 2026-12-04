@@ -60,6 +60,18 @@ Git stores only code, configs, lockfiles, tests, and documentation. External dat
 - [LoRA Fine-Tuning](protocols/modification/lora-finetuning/README.md) — Pure-PyTorch `LoRALinear` vs. PEFT adaptation on `Qwen2.5-0.5B`
 - [Post-Training Quantization](protocols/modification/post-training-quantization/README.md) — Pure-PyTorch absmax INT8/INT4 vs. library PTQ on `Qwen2.5-0.5B`
 
+## Scripts & Manifest Comparison
+
+```bash
+# Run every protocol end-to-end in smoke mode and assert a clean Git tree
+./scripts/run_smoke_tests.sh
+
+# Compare two local JSON run manifests (warns if model/dataset revisions differ)
+python3 scripts/compare_results.py \
+  ~/model-protocols-data/results/lora-finetuning/benchmark.json \
+  ~/model-protocols-data/results/post-training-quantization/benchmark.json
+```
+
 ## Reference Docs
 
 - [Reference Environment](docs/reference-environment.md)
