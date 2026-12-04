@@ -1,0 +1,13 @@
+[project]
+name = "protocol-supervised-training"
+version = "0.1.0"
+description = "Pilot 1: Supervised Training (Creation) - glass-box PyTorch loop and structured Fashion-MNIST CNN"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.26.0",
+    "numpy>=2.0.0",
+    "pillow>=10.0.0",
+    "pyyaml>=6.0.2",
+    "torch>=2.5.0",
+]

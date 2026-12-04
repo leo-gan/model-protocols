@@ -1,0 +1,16 @@
+tier: smoke
+seed: 42
+device: auto
+
+dataset_id: zalando-datasets/fashion_mnist
+dataset_revision: 531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2
+dataset_license: MIT
+
+train_samples: 512
+val_samples: 256
+test_samples: 256
+
+epochs: 3
+batch_size: 64
+lr: 0.003
+weight_decay: 0.01
