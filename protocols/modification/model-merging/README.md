@@ -111,24 +111,27 @@ Verified locally (`smoke` on Ubuntu 22.04 CPU; `lab` and `benchmark` on NVIDIA R
 
 1. **Sweep SLERP interpolation `t`:** Run `configs/smoke.yaml` with `slerp_t` in `{0.0, 0.25, 0.5, 0.75, 1.0}` and plot GSM8K perplexity along the geodesic between `Qwen2.5-0.5B` and `Qwen2.5-0.5B-Instruct`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Because `Qwen2.5-0.5B` and `Qwen2.5-0.5B-Instruct` sit in the same basin (`mean_parent_cosine = 0.9985`), perplexity forms a smooth, convex curve between `2.68` (`t=0.0`) and `3.10` (`t=1.0`), dipping below the linear parent average across interior values (`t=0.25..0.5`).
-   </details>
+    Because `Qwen2.5-0.5B` and `Qwen2.5-0.5B-Instruct` sit in the same basin (`mean_parent_cosine = 0.9985`), perplexity forms a smooth, convex curve between `2.68` (`t=0.0`) and `3.10` (`t=1.0`), dipping below the linear parent average across interior values (`t=0.25..0.5`).
+
+    </details>
 
 2. **Compare TIES vs. DARE-TIES vs. naive Task Arithmetic:** Set `density: 1.0` and skip sign election in `run.py` on `configs/lab.yaml` to measure how much interference resolution improves merged perplexity.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   With `53.4%` opposite-sign parameter conflicts between `Instruct` and `Dolphin3.0`, naive task-vector averaging cancels conflicting updates and yields slightly higher perplexity than TIES (`2.3852`) or DARE-TIES (`2.4045`).
-   </details>
+    With `53.4%` opposite-sign parameter conflicts between `Instruct` and `Dolphin3.0`, naive task-vector averaging cancels conflicting updates and yields slightly higher perplexity than TIES (`2.3852`) or DARE-TIES (`2.4045`).
+
+    </details>
 
 3. **Multi-domain evaluation:** Add a function-calling or code-completion perplexity slice alongside GSM8K in `evaluate.py` to observe whether the merged `Instruct + Dolphin3.0` checkpoint improves across multiple domains simultaneously.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Reuse cached `Intel/orca_dpo_pairs` (`chosen` responses) as a general-instruction eval slice alongside `openai/gsm8k` math: a successful merge should stay close to or beat the stronger parent on *both* slices rather than collapsing one domain.
-   </details>
+    Reuse cached `Intel/orca_dpo_pairs` (`chosen` responses) as a general-instruction eval slice alongside `openai/gsm8k` math: a successful merge should stay close to or beat the stronger parent on *both* slices rather than collapsing one domain.
+
+    </details>

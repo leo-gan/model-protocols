@@ -101,24 +101,27 @@ Compare Full SFT directly against LoRA on the identical `lab` or `benchmark` spl
 
 1. **Full SFT vs. LoRA apples-to-apples comparison:** Run `python3 scripts/compare_results.py ~/model-protocols-data/results/lora-finetuning/lab.json ~/model-protocols-data/results/full-finetuning/lab.json` and contrast `train_peak_vram_mb`, `adapter_size_mb` vs. `artifact_size_mb`, `loss_delta`, and `adapted_exact_match`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Full SFT uses ~`2.1×` more VRAM (`5,423 MB` vs. `2,587 MB`) and ~`114×` more disk (`942 MB` vs. `8.3 MB`), but on our reference `lab` split lifted greedy GSM8K exact match higher (`37.5%` vs. `28.1%`) by updating all `494M` parameters.
-   </details>
+    Full SFT uses ~`2.1×` more VRAM (`5,423 MB` vs. `2,587 MB`) and ~`114×` more disk (`942 MB` vs. `8.3 MB`), but on our reference `lab` split lifted greedy GSM8K exact match higher (`37.5%` vs. `28.1%`) by updating all `494M` parameters.
+
+    </details>
 
 2. **Trigger `bf16` underflow:** In `mechanism.py`, sweep `tiny_lr` across `{1e-2, 1e-3, 1e-4}` to find the exact precision cliff where pure `bf16` stops updating.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   `bfloat16` has only 7 mantissa bits ($\text{ULP} \approx 2^{-7} = 0.0078125$ near `1.0`). Half-ULP rounding freezes updates once $|\eta \cdot g| < 0.0039$, so `1e-2` moves weights cleanly while `1e-3` and `1e-4` stall at `0.000000` without `fp32` master weights.
-   </details>
+    `bfloat16` has only 7 mantissa bits ($\text{ULP} \approx 2^{-7} = 0.0078125$ near `1.0`). Half-ULP rounding freezes updates once $|\eta \cdot g| < 0.0039$, so `1e-2` moves weights cleanly while `1e-3` and `1e-4` stall at `0.000000` without `fp32` master weights.
+
+    </details>
 
 3. **Inspect catastrophic forgetting:** Score the saved Full-SFT checkpoint with `protocols/supporting/evaluation-harness/run.py --checkpoint ~/model-protocols-data/artifacts/full-finetuning/lab` and inspect `predictions.jsonl` for format vs. arithmetic errors.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Compare `hash_format_rate` and `wrong_number_count` against the base model's `evaluation-harness` run: Full SFT drives `hash_format_rate` sharply upward (learning GSM8K's `#### <answer>` template), while remaining misses are mostly multi-step arithmetic carry errors.
-   </details>
+    Compare `hash_format_rate` and `wrong_number_count` against the base model's `evaluation-harness` run: Full SFT drives `hash_format_rate` sharply upward (learning GSM8K's `#### <answer>` template), while remaining misses are mostly multi-step arithmetic carry errors.
+
+    </details>

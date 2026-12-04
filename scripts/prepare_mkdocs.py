@@ -65,6 +65,28 @@ def _rewrite_doc_links(text: str) -> str:
     return text.replace("](../protocols/", "](protocols/")
 
 
+_DETAILS_RE = re.compile(
+    r"^(?P<indent>[ \t]*)<details[^>]*>\n"
+    r"[ \t]*<summary>(?:<strong>)?(?P<title>[^<]+?)(?:</strong>)?</summary>\n\n"
+    r"(?P<body>.*?)\n"
+    r"[ \t]*</details>",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def _convert_details_to_admonitions(text: str) -> str:
+    """Convert portable GitHub <details> hint blocks into native MkDocs Material collapsible tips."""
+
+    def _repl(match: re.Match[str]) -> str:
+        indent = match.group("indent")
+        title = match.group("title").replace("&amp;", "&").strip()
+        body_lines = [line.strip() for line in match.group("body").strip().splitlines()]
+        indented_body = "\n".join(f"{indent}    {line}" if line else "" for line in body_lines)
+        return f'{indent}??? tip "{title}"\n\n{indented_body}'
+
+    return _DETAILS_RE.sub(_repl, text)
+
+
 def stage_docs(repo_root: Path = REPO_ROOT, stage_dir: Path = DEFAULT_STAGE_DIR) -> list[Path]:
     """Build a fresh ephemeral MkDocs docs_dir pulling directly from source Markdown files."""
     if stage_dir.exists():
@@ -97,7 +119,7 @@ def stage_docs(repo_root: Path = REPO_ROOT, stage_dir: Path = DEFAULT_STAGE_DIR)
         rel = proto_readme.relative_to(repo_root)
         dst = stage_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(proto_readme, dst)
+        dst.write_text(_convert_details_to_admonitions(proto_readme.read_text(encoding="utf-8")), encoding="utf-8")
         staged.append(dst)
 
         prod_md = proto_readme.parent / "configs" / "production.md"

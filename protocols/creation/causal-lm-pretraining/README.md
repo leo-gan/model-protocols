@@ -100,24 +100,27 @@ Verified locally on NVIDIA RTX A2000 8GB Laptop GPU (`bf16` autocast; `smoke` al
 
 1. **Tokenizer granularity ablation:** Change `vocab_size` from `4096` to `1024` and `8192` in `configs/lab.yaml`, keep `max_steps` fixed, and observe how `val_perplexity` moves opposite to `val_bits_per_byte`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Smaller `vocab_size=1024` dramatically lowers `val_perplexity` (fewer choices per token) even while compressing text *worse* in UTF-8 bytes (higher `val_bits_per_byte`). This proves why raw perplexity cannot compare models with different tokenizers.
-   </details>
+    Smaller `vocab_size=1024` dramatically lowers `val_perplexity` (fewer choices per token) even while compressing text *worse* in UTF-8 bytes (higher `val_bits_per_byte`). This proves why raw perplexity cannot compare models with different tokenizers.
+
+    </details>
 
 2. **RoPE vs. no positional encoding:** Replace `apply_rotary` with an identity pass-through in `run.py` on `configs/lab.yaml` and measure how much validation BPB degrades when token order comes solely from the causal mask.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Return `x` directly inside `apply_rotary`. Even without RoPE, causal masking leaks weak implicit position order (NoPE), so loss still drops — but expect `val_bits_per_byte` to worsen by `~0.08–0.18` BPB compared to RoPE (`2.093`).
-   </details>
+    Return `x` directly inside `apply_rotary`. Even without RoPE, causal masking leaks weak implicit position order (NoPE), so loss still drops — but expect `val_bits_per_byte` to worsen by `~0.08–0.18` BPB compared to RoPE (`2.093`).
+
+    </details>
 
 3. **Scaling curve (`N` vs. `D`):** Hold total compute (`params * tokens_seen`) constant across two widths (`d_model=256` for 2× steps vs. `d_model=512` for 0.5× steps) and verify which point lies closer to the Chinchilla compute-optimal frontier.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   At `lab`'s modest token budget (`~2.5M` tokens), the `27.8M` model is severely data-starved ($D/N < 0.25$ vs. Chinchilla's $D/N \approx 20$), so a narrower model trained for more steps generally achieves lower `val_bits_per_byte` per FLOP.
-   </details>
+    At `lab`'s modest token budget (`~2.5M` tokens), the `27.8M` model is severely data-starved ($D/N < 0.25$ vs. Chinchilla's $D/N \approx 20$), so a narrower model trained for more steps generally achieves lower `val_bits_per_byte` per FLOP.
+
+    </details>

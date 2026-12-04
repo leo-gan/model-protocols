@@ -64,7 +64,7 @@ class TestPhase4Packaging(unittest.TestCase):
             self.assertNotIn("flowchart LR", text, f"{readme} still uses cramped horizontal flowchart LR")
             self.assertIn("Expected output:", text, f"{readme} missing Section 4 verbatim expected output")
             self.assertGreaterEqual(
-                text.count("<details markdown=\"1\">"),
+                text.count("<details>"),
                 3,
                 f"{readme} should include collapsible Hint & Expected Outcome blocks for all 3 exercises",
             )

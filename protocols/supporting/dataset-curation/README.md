@@ -96,24 +96,27 @@ Verified locally on Ubuntu 22.04 CPU (20 threads):
 
 1. **Inspect real near-duplicates and test-overlap rows:** Print the dropped `near_dup` and `contaminated` rows from `configs/benchmark.yaml` to see whether GSM8K's official train split contains template paraphrases or accidental overlap with its test split.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Log dropped rows inside `curate_rows()` in `run.py` on `configs/benchmark.yaml`. Many of the `94` 8-gram matches are boilerplate math phrasing (e.g., recurring multi-word setup templates), while several are close numeric rewrites of test word problems — illustrating why human spot-auditing of dropped rows is essential.
-   </details>
+    Log dropped rows inside `curate_rows()` in `run.py` on `configs/benchmark.yaml`. Many of the `94` 8-gram matches are boilerplate math phrasing (e.g., recurring multi-word setup templates), while several are close numeric rewrites of test word problems — illustrating why human spot-auditing of dropped rows is essential.
+
+    </details>
 
 2. **Threshold sensitivity sweep:** Lower `contamination_ngram` from `8` to `5` and `near_dup_jaccard` from `0.85` to `0.60` in `configs/lab.yaml` and inspect how sharply `retention_pct` drops.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   At `n=5`, common English phrases like `"how many total apples did"` collide across hundreds of unrelated word problems, dropping `retention_pct` dramatically (from `98.8%` down toward `< 60%`) with mostly false positives.
-   </details>
+    At `n=5`, common English phrases like `"how many total apples did"` collide across hundreds of unrelated word problems, dropping `retention_pct` dramatically (from `98.8%` down toward `< 60%`) with mostly false positives.
+
+    </details>
 
 3. **Train LoRA on raw vs. curated GSM8K:** Point `lora-finetuning` at `curated.jsonl` vs. raw GSM8K and compare held-out evaluation loss via `scripts/compare_results.py`.
 
-   <details markdown="1">
-   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+    <details>
+    <summary><strong>Hint &amp; Expected Outcome</strong></summary>
 
-   Because `98.7%` of GSM8K train is retained after curation, perplexity stays nearly identical (or rises by `~0.01` once accidental test 8-gram overlaps are removed), giving you a cleaner, leak-free estimate of true generalization.
-   </details>
+    Because `98.7%` of GSM8K train is retained after curation, perplexity stays nearly identical (or rises by `~0.01` once accidental test 8-gram overlaps are removed), giving you a cleaner, leak-free estimate of true generalization.
+
+    </details>
