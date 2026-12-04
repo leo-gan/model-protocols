@@ -3,6 +3,7 @@
 > **Category:** Modification
 > **Base Model / Dataset:** `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `openai/gsm8k@740312add8` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~995 MB (reused across all Qwen2.5-0.5B protocols) · **Prerequisites:** [Evaluation Harness](../../supporting/evaluation-harness/README.md)
 
 ## 1. Motivation
 
@@ -55,6 +56,15 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Trainable params: 1,024 / 17,536 (5.84%)
+Init max diff vs base: 0.00e+00 | Merge max diff: 4.77e-06
+MSE loss: 4.097530 -> 0.000004
+Glass-box LoRALinear check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/modification/lora-finetuning/`:
@@ -93,5 +103,25 @@ For 8GB GPU learning and comparison runs, switch to `configs/lab.yaml` or `confi
 ## 8. Exercises
 
 1. **Rank sweep ($r \in \{4, 16, 64\}$):** Keep `lora_alpha = 2 * r` fixed across three `lab.yaml` runs and compare `trainable_pct`, `adapter_size_mb`, `train_peak_vram_mb`, and `loss_delta` across manifests.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   `adapter_size_mb` scales linearly with $r$ (`~2.1 MB` at $r=4$, `~8.3 MB` at $r=16$, `~33 MB` at $r=64$), while `train_peak_vram_mb` barely moves (`~2.5–2.8 GB`) because frozen base weights + activations dominate over tiny LoRA optimizer states. Expect diminishing perplexity returns above $r=16$ on 512 samples.
+   </details>
+
 2. **Attention-only vs. Attention + MLP:** Compare `target_modules: [q_proj, v_proj]` against adding `gate_proj`, `up_proj`, and `down_proj` on `lab.yaml` to measure the quality gain vs. adapter size tradeoff.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Adding all 7 linear projections roughly quadruples `trainable_params` (`2.16M -> 8.80M`, `8.3 MB -> 33.6 MB`) and typically drops training loss faster, though on small sample slices you may need 1–2 fewer epochs (or lower `lr`) to avoid overfitting held-out exact match.
+   </details>
+
 3. **Break step-0 identity:** In `mechanism.py`, initialize `lora_b` with `torch.randn` instead of zeros and observe how the adapter perturbs the pretrained function before a single gradient step is taken.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   The `Init max diff vs base` assertion immediately fails (jumping from `0.00e+00` to `O(1–10)`), demonstrating why zero-initializing $B$ is essential so fine-tuning starts cleanly on the pretrained manifold.
+   </details>

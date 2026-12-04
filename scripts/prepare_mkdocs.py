@@ -36,6 +36,22 @@ EXTRA_CSS = """.mermaid {
   max-width: 100%;
   height: auto;
 }
+
+.md-typeset img[src$=".svg"] {
+  display: block;
+  margin: 1rem auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.md-typeset details {
+  border-radius: 6px;
+}
+
+[data-md-color-scheme="slate"] .md-typeset img[src$=".svg"] {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
 """
 
 
@@ -62,11 +78,19 @@ def stage_docs(repo_root: Path = REPO_ROOT, stage_dir: Path = DEFAULT_STAGE_DIR)
     index_dst.write_text(_rewrite_index_links((repo_root / "README.md").read_text(encoding="utf-8")), encoding="utf-8")
     staged.append(index_dst)
 
-    # 2. Top-level public docs/*.md ONLY (never traverse docs/internal/ or subdirectories)
+    # 2. Top-level public docs/*.md and docs/assets/*.svg ONLY (never traverse docs/internal/)
     for md in sorted((repo_root / "docs").glob("*.md")):
         dst = stage_dir / md.name
         dst.write_text(_rewrite_doc_links(md.read_text(encoding="utf-8")), encoding="utf-8")
         staged.append(dst)
+
+    assets_src = repo_root / "docs" / "assets"
+    if assets_src.is_dir():
+        for asset in sorted(assets_src.glob("*.svg")):
+            dst = stage_dir / "assets" / asset.name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(asset, dst)
+            staged.append(dst)
 
     # 3. Every protocol README.md and configs/production.md
     for proto_readme in sorted((repo_root / "protocols").glob("*/*/README.md")):

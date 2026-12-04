@@ -3,6 +3,7 @@
 > **Category:** Modification
 > **Base Model / Dataset:** `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `openai/gsm8k@740312add8` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~995 MB (reused across all Qwen2.5-0.5B protocols) · **Prerequisites:** [LoRA Fine-Tuning](../lora-finetuning/README.md)
 
 ## 1. Motivation
 
@@ -54,6 +55,15 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Param bytes: 1,048,576 | AdamW state: 2,097,160 (2.0x) | Adafactor state: 6,152 (0.29% of AdamW)
+Full SFT MSE loss: init=2.6530 -> AdamW=0.2219, Adafactor=0.3295
+100 small steps (1e-5): pure bf16 delta=0.000000 (stalled!) vs fp32 master delta=0.001001
+Glass-box full SFT check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/modification/full-finetuning/`:
@@ -90,5 +100,25 @@ Compare Full SFT directly against LoRA on the identical `lab` or `benchmark` spl
 ## 8. Exercises
 
 1. **Full SFT vs. LoRA apples-to-apples comparison:** Run `python3 scripts/compare_results.py ~/model-protocols-data/results/lora-finetuning/lab.json ~/model-protocols-data/results/full-finetuning/lab.json` and contrast `train_peak_vram_mb`, `adapter_size_mb` vs. `artifact_size_mb`, `loss_delta`, and `adapted_exact_match`.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Full SFT uses ~`2.1×` more VRAM (`5,423 MB` vs. `2,587 MB`) and ~`114×` more disk (`942 MB` vs. `8.3 MB`), but on our reference `lab` split lifted greedy GSM8K exact match higher (`37.5%` vs. `28.1%`) by updating all `494M` parameters.
+   </details>
+
 2. **Trigger `bf16` underflow:** In `mechanism.py`, sweep `tiny_lr` across `{1e-2, 1e-3, 1e-4}` to find the exact precision cliff where pure `bf16` stops updating.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   `bfloat16` has only 7 mantissa bits ($\text{ULP} \approx 2^{-7} = 0.0078125$ near `1.0`). Half-ULP rounding freezes updates once $|\eta \cdot g| < 0.0039$, so `1e-2` moves weights cleanly while `1e-3` and `1e-4` stall at `0.000000` without `fp32` master weights.
+   </details>
+
 3. **Inspect catastrophic forgetting:** Score the saved Full-SFT checkpoint with `protocols/supporting/evaluation-harness/run.py --checkpoint ~/model-protocols-data/artifacts/full-finetuning/lab` and inspect `predictions.jsonl` for format vs. arithmetic errors.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Compare `hash_format_rate` and `wrong_number_count` against the base model's `evaluation-harness` run: Full SFT drives `hash_format_rate` sharply upward (learning GSM8K's `#### <answer>` template), while remaining misses are mostly multi-step arithmetic carry errors.
+   </details>

@@ -13,6 +13,7 @@ if str(REPO_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import audit_assets
+import check_env
 import generate_comparison_matrix
 import plan_ci_smoke
 import prepare_mkdocs
@@ -40,7 +41,11 @@ class TestPhase4Packaging(unittest.TestCase):
             rel_paths = {p.relative_to(stage_dir).as_posix() for p in staged}
 
             self.assertIn("index.md", rel_paths)
+            self.assertIn("learning-path.md", rel_paths)
+            self.assertIn("capstone-pipeline.md", rel_paths)
             self.assertIn("comparison-matrix.md", rel_paths)
+            self.assertIn("assets/pareto-vram.svg", rel_paths)
+            self.assertIn("assets/pareto-artifact.svg", rel_paths)
             self.assertIn("reference-environment.md", rel_paths)
             self.assertIn("assets-and-lineage.md", rel_paths)
             self.assertIn("protocol-template.md", rel_paths)
@@ -57,6 +62,19 @@ class TestPhase4Packaging(unittest.TestCase):
             text = readme.read_text(encoding="utf-8")
             self.assertIn("flowchart TD", text, f"{readme} should use vertical flowchart TD for readable text")
             self.assertNotIn("flowchart LR", text, f"{readme} still uses cramped horizontal flowchart LR")
+            self.assertIn("Expected output:", text, f"{readme} missing Section 4 verbatim expected output")
+            self.assertGreaterEqual(
+                text.count("<details markdown=\"1\">"),
+                3,
+                f"{readme} should include collapsible Hint & Expected Outcome blocks for all 3 exercises",
+            )
+
+    def test_check_env_returns_structured_diagnostics(self) -> None:
+        info = check_env.inspect_environment(REPO_ROOT)
+        self.assertIn("python_version", info)
+        self.assertIn("uv_ok", info)
+        self.assertIn("free_disk_gb", info)
+        self.assertGreaterEqual(float(info["free_disk_gb"]), 0.0)
 
     def test_plan_ci_smoke_selective_and_sharded(self) -> None:
         all_protos = plan_ci_smoke.discover_protocols(REPO_ROOT)

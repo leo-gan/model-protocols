@@ -3,6 +3,7 @@
 > **Category:** Creation
 > **Dataset:** `zalando-datasets/fashion_mnist@531be5e2cc` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~36 MB · **Prerequisites:** None (Track 1 entry point)
 
 ## 1. Motivation
 
@@ -59,6 +60,14 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Initial val_loss=3.9386 val_acc=0.203
+Final   val_loss=0.0000 val_acc=1.000 (F.cross_entropy=0.0000)
+Glass-box supervised training check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/creation/supervised-training/`:
@@ -95,5 +104,25 @@ For longer runs on an 8GB GPU, swap `--config configs/smoke.yaml` for `configs/l
 ## 8. Exercises
 
 1. **Optimizer & decay ablation:** Edit `configs/lab.yaml` to set `weight_decay: 0.0` vs `weight_decay: 0.1` and compare `best_val_loss`, `test_accuracy`, and `test_macro_f1` in the generated JSON manifests.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Run `python3 scripts/compare_results.py` on the two manifests (save the first copy before overwriting `lab.json`). On Fashion-MNIST's 12k-sample `lab` slice, moderate weight decay (`0.01`) slightly narrows the train–val gap compared to `0.0`, while overly aggressive `0.1` can underfit within 8 epochs and drop `test_accuracy` by ~0.5–1.5 points.
+   </details>
+
 2. **Break `manual_cross_entropy`:** In `mechanism.py`, replace the numerically stable `logsumexp` formula with naive `torch.log(torch.exp(logits).sum(dim=-1))` and multiply `logits` by `100.0` to observe `NaN`/`Inf` overflow firsthand.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   In `float32`, $\exp(x)$ overflows to `inf` as soon as $x > 88.72$. Multiplying `logits` by `100.0` turns naive softmax into `inf / inf = nan`, whereas subtracting $\max(z)$ inside `torch.logsumexp` stays finite at any scale.
+   </details>
+
 3. **Architecture capacity sweep:** Halve and double the convolutional channel widths (`32/64` -> `16/32` and `64/128`) in `FashionCNN` and record the tradeoff between parameter count, `artifact_size_mb`, and `test_macro_f1`.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Doubling channel widths multiplies conv parameters by ~4× (`artifact_size_mb` jumps from `~1.6 MB` to `~5–6 MB`), yields a modest `test_macro_f1` bump (~`+0.005–0.01`), and roughly doubles per-epoch wall time.
+   </details>

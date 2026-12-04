@@ -3,6 +3,7 @@
 > **Category:** Modification
 > **Base Model / Dataset:** `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `openai/gsm8k@740312add8` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~995 MB (reused across all Qwen2.5-0.5B protocols) · **Prerequisites:** [Evaluation Harness](../../supporting/evaluation-harness/README.md)
 
 ## 1. Motivation
 
@@ -52,6 +53,14 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Storage (bytes): fp16=131,072 | int8=66,048 (1.98x) | int4_g32=36,864 (3.56x)
+Output MSE:      int8=4.64e-05 | int4_per_tensor=6.34e-01 | int4_grouped=6.44e-03
+Glass-box INT8/INT4 absmax PTQ check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/modification/post-training-quantization/`:
@@ -90,5 +99,25 @@ For full 8GB GPU evaluation runs, switch to `configs/lab.yaml` (`int8_weight_onl
 ## 8. Exercises
 
 1. **Outlier stress test:** In `mechanism.py`, increase the injected outlier from `2.0` to `20.0` and sweep `group_size` across `{16, 32, 64, 128}` to observe how group granularity trades scale overhead for error containment.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   With a `20.0` outlier, `int4_per_tensor` collapses almost every normal weight to `0` (`MSE >> 1.0`), whereas `group_size=16` confines the distortion to just 16 weights at a cost of `16/16 = 1.0` extra bit/weight in `fp16` scale metadata.
+   </details>
+
 2. **INT8 vs. INT4 frontier:** Run both `configs/lab.yaml` (`int8_weight_only`) and `configs/benchmark.yaml` (`int4_weight_only`) on the exact same `eval_samples` and compare perplexity delta, artifact size ratio, and decode throughput in the JSON manifests.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   INT8 is nearly lossless (`+0.0027` PPL delta on `lab`), whereas naive weight-only INT4 (`g=128`) pays `+0.35` PPL without activation-aware scaling (AWQ) — illustrating why calibration-aware methods matter at 4 bits and below.
+   </details>
+
 3. **Skip-layer sensitivity:** Modify the layer filter in `run.py` to also quantize `lm_head` and measure how much perplexity degrades relative to keeping `lm_head` in full precision.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   On Qwen2.5-0.5B (`tie_word_embeddings=True`), quantizing `lm_head` either breaks embedding weight tying (duplicating `~260 MB`) or injects quantization noise directly into all `151,936` output logits, noticeably increasing `perplexity_delta`.
+   </details>

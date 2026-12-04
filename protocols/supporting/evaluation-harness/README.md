@@ -3,6 +3,7 @@
 > **Category:** Supporting
 > **Base Model / Dataset:** `Qwen/Qwen2.5-0.5B@060db6499f` (`Apache-2.0`) · `openai/gsm8k@740312add8` (`MIT`)
 > **Hardware Target:** Smoke (CPU / 8GB GPU, < 2 min) · Lab (8GB GPU, 5–10 min) · Benchmark (8GB GPU, 20–30 min)
+> **Est. Download:** ~995 MB (reused across all Qwen2.5-0.5B protocols) · **Prerequisites:** [Supervised Training](../../creation/supervised-training/README.md)
 
 ## 1. Motivation
 
@@ -49,6 +50,14 @@ flowchart TD
 uv run python mechanism.py
 ```
 
+Expected output:
+
+```text
+Token-weighted loss=1.1886 (ppl=3.28) vs naive batch-avg=2.9725 (ppl=19.54)
+Wilson 95% CI @ 28.1%: n=32 -> [0.156, 0.454] (width=0.298) | n=256 -> [0.230, 0.339] (width=0.110)
+Glass-box evaluation harness check PASSED.
+```
+
 ## 5. Running the Tiers
 
 Run all commands from `protocols/supporting/evaluation-harness/`:
@@ -89,5 +98,25 @@ See [configs/production.md](configs/production.md) for multi-GPU batched evaluat
 ## 8. Exercises
 
 1. **Score a LoRA adapter vs. Base:** Run `run.py --config configs/lab.yaml` on the base model and again with `--adapter ~/model-protocols-data/artifacts/lora-finetuning/lab`, then inspect `predictions.jsonl` side by side to count how many questions flipped from wrong to right (and right to wrong!).
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Even when net exact match improves by only +1–3 questions on `n=32`, per-example diffs almost always reveal *both* newly solved problems (often fixed formatting or clearer step-by-step arithmetic) and regressions on questions the base model previously solved.
+   </details>
+
 2. **Audit `hash_format_rate`:** Compare `hash_format_rate` on base `Qwen2.5-0.5B` vs. LoRA-adapted `Qwen2.5-0.5B` to separate format learning from arithmetic improvement.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   Base `Qwen2.5-0.5B` emits GSM8K's `#### <number>` format on only `~3%` of benchmark test questions (relying on fallback number extraction), whereas LoRA/SFT drives `hash_format_rate` close to `80–100%`.
+   </details>
+
 3. **Break token weighting:** In `mechanism.py`, compare token-weighted vs. unweighted batch perplexity as the ratio of sequence lengths varies from `1:1` to `1:20`.
+
+   <details markdown="1">
+   <summary><strong>Hint &amp; Expected Outcome</strong></summary>
+
+   At `1:1` equal lengths, batch-averaged loss and token-weighted loss are identical. As length skew grows to `1:20`, a single short high-loss batch can inflate naive batch-averaged perplexity by >5× while true token-weighted perplexity stays stable.
+   </details>
