@@ -1,0 +1,17 @@
+tier: benchmark
+seed: 42
+device: auto
+
+model_id: Qwen/Qwen2.5-0.5B
+model_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_license: Apache-2.0
+
+dataset_id: openai/gsm8k
+dataset_revision: 740312add88f781978c0658806c59bc2815b9866
+dataset_license: MIT
+
+ppl_samples: 256
+gen_samples: 100
+max_seq_len: 384
+max_new_tokens: 256
+batch_size: 4

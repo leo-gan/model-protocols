@@ -1,0 +1,14 @@
+[project]
+name = "protocol-evaluation-harness"
+version = "0.1.0"
+description = "Protocol 4: Deterministic Evaluation Harness (Supporting) - perplexity, exact-match accuracy with Wilson CI, and latency profiling"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.26.0",
+    "peft>=0.13.0",
+    "pyyaml>=6.0.2",
+    "safetensors>=0.4.5",
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+]
