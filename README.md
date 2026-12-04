@@ -55,12 +55,15 @@ Git stores only code, configs, lockfiles, tests, and documentation. External dat
 
 ### Creation
 - [Supervised Training](protocols/creation/supervised-training/README.md) — Raw PyTorch loop vs. structured CNN training on Fashion-MNIST
+- [Knowledge Distillation](protocols/creation/knowledge-distillation/README.md) — Pure-PyTorch Hinton KL distillation vs. `Qwen2.5-1.5B -> 0.5B` top-$K$ logit transfer
 
 ### Modification
 - [LoRA Fine-Tuning](protocols/modification/lora-finetuning/README.md) — Pure-PyTorch `LoRALinear` vs. PEFT adaptation on `Qwen2.5-0.5B`
 - [Post-Training Quantization](protocols/modification/post-training-quantization/README.md) — Pure-PyTorch absmax INT8/INT4 vs. `torchao` PTQ on `Qwen2.5-0.5B`
 - [Full Fine-Tuning (SFT)](protocols/modification/full-finetuning/README.md) — Optimizer-state math & `bf16` underflow vs. 100%-parameter `Adafactor` SFT on `Qwen2.5-0.5B`
 - [QLoRA Fine-Tuning](protocols/modification/qlora-finetuning/README.md) — Pure-PyTorch NF4 + double quantization vs. `bitsandbytes` 4-bit NF4 PEFT on `Qwen2.5-0.5B`
+- [Direct Preference Optimization (DPO)](protocols/modification/dpo-alignment/README.md) — Pure-PyTorch DPO objective vs. LoRA-shared-reference preference alignment on `Qwen2.5-0.5B`
+- [Weight Pruning](protocols/modification/weight-pruning/README.md) — Pure-PyTorch Magnitude/Wanda/Structured pruning vs. unstructured Wanda & SwiGLU MLP neuron slicing on `Qwen2.5-0.5B`
 
 ### Supporting
 - [Evaluation Harness](protocols/supporting/evaluation-harness/README.md) — Token-weighted perplexity, Wilson 95% CI, exact-match traces, and latency profiling on `Qwen2.5-0.5B`
