@@ -1,0 +1,23 @@
+tier: smoke
+seed: 42
+device: auto
+
+merge_method: slerp
+slerp_t: 0.5
+
+model_id: Qwen/Qwen2.5-0.5B
+model_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_license: Apache-2.0
+
+model_a_id: Qwen/Qwen2.5-0.5B
+model_a_revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+model_b_id: Qwen/Qwen2.5-0.5B-Instruct
+model_b_revision: 7ae557604adf67be50417f59c2c2f167def9a775
+
+dataset_id: openai/gsm8k
+dataset_revision: 740312add88f781978c0658806c59bc2815b9866
+dataset_license: MIT
+
+eval_samples: 8
+max_seq_len: 128
+batch_size: 2

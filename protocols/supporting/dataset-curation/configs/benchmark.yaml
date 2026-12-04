@@ -1,0 +1,16 @@
+tier: benchmark
+seed: 42
+
+dataset_id: openai/gsm8k
+dataset_revision: 740312add88f781978c0658806c59bc2815b9866
+dataset_license: MIT
+
+max_train_rows: 7473
+min_chars: 20
+max_chars: 4000
+max_repetition_ratio: 0.45
+
+shingle_size: 5
+minhash_num_perm: 64
+near_dup_jaccard: 0.85
+contamination_ngram: 8

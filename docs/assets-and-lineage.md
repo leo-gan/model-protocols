@@ -14,6 +14,8 @@ All LLM modification protocols (LoRA, Post-Training Quantization, and subsequent
 | --- | --- | --- | --- | --- | --- |
 | **Primary 8GB Base Model** | `Qwen/Qwen2.5-0.5B` | Apache-2.0 | No | `060db6499f32faf8b98477b0a26969ef7d8b9987` | ~988 MB (`safetensors`) |
 | **Larger / Teacher Model** | `Qwen/Qwen2.5-1.5B` | Apache-2.0 | No | `8faed761d45a263340a0528343f099c05c9a4323` | ~3.09 GB (`safetensors`) |
+| **Instruct Specialist (Merging)** | `Qwen/Qwen2.5-0.5B-Instruct` | Apache-2.0 | No | `7ae557604adf67be50417f59c2c2f167def9a775` | ~988 MB (`safetensors`) |
+| **Dolphin3.0 Specialist (Merging)** | `dphn/Dolphin3.0-Qwen2.5-0.5B` | Apache-2.0 | No | `f41a6b451e746c75992623d8d4548ed29438ff34` | ~988 MB (`safetensors`) |
 
 ### Why Qwen2.5-0.5B / 1.5B?
 
