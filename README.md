@@ -58,7 +58,12 @@ Git stores only code, configs, lockfiles, tests, and documentation. External dat
 
 ### Modification
 - [LoRA Fine-Tuning](protocols/modification/lora-finetuning/README.md) — Pure-PyTorch `LoRALinear` vs. PEFT adaptation on `Qwen2.5-0.5B`
-- [Post-Training Quantization](protocols/modification/post-training-quantization/README.md) — Pure-PyTorch absmax INT8/INT4 vs. library PTQ on `Qwen2.5-0.5B`
+- [Post-Training Quantization](protocols/modification/post-training-quantization/README.md) — Pure-PyTorch absmax INT8/INT4 vs. `torchao` PTQ on `Qwen2.5-0.5B`
+- [Full Fine-Tuning (SFT)](protocols/modification/full-finetuning/README.md) — Optimizer-state math & `bf16` underflow vs. 100%-parameter `Adafactor` SFT on `Qwen2.5-0.5B`
+- [QLoRA Fine-Tuning](protocols/modification/qlora-finetuning/README.md) — Pure-PyTorch NF4 + double quantization vs. `bitsandbytes` 4-bit NF4 PEFT on `Qwen2.5-0.5B`
+
+### Supporting
+- [Evaluation Harness](protocols/supporting/evaluation-harness/README.md) — Token-weighted perplexity, Wilson 95% CI, exact-match traces, and latency profiling on `Qwen2.5-0.5B`
 
 ## Scripts & Manifest Comparison
 
